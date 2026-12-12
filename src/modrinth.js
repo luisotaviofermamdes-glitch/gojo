@@ -1,0 +1,103 @@
+const fs = require('fs');
+const path = require('path');
+const AdmZip = require('adm-zip');
+const config = require('./config');
+const loaders = require('./loaders');
+const game = require('./game');
+const { getJson, download } = require('./util');
+
+const API = 'https://api.modrinth.com/v2';
+const FOLDER = { mod: 'mods', resourcepack: 'resourcepacks', shader: 'shaderpacks' };
+
+// 4. Busca no Modrinth (mods, resource packs, shaders, modpacks)
+async function search({ query, type, mc, loader }) {
+  const facets = [[`project_type:${type}`]];
+  if (mc) facets.push([`versions:${mc}`]);
+  if (loader && loader !== 'vanilla' && (type === 'mod')) facets.push([`categories:${loader}`]);
+  const url = `${API}/search?limit=20&query=${encodeURIComponent(query || '')}&facets=${encodeURIComponent(JSON.stringify(facets))}`;
+  const r = await getJson(url);
+  return r.hits.map((h) => ({
+    id: h.project_id, title: h.title, description: h.description,
+    author: h.author, downloads: h.downloads, icon: h.icon_url, type: h.project_type,
+  }));
+}
+
+async function pickVersion(projectId, type, mc, loader) {
+  const q = new URLSearchParams();
+  if (type === 'mod' && loader && loader !== 'vanilla') q.set('loaders', JSON.stringify([loader]));
+  if (mc && type !== 'modpack') q.set('game_versions', JSON.stringify([mc]));
+  const versions = await getJson(`${API}/project/${projectId}/version?${q}`);
+  if (!versions.length) throw new Error('Nenhuma versão compatível encontrada.');
+  return versions[0];
+}
+
+async function installFile(version, destDir, seen, mc, loader) {
+  const file = version.files.find((f) => f.primary) || version.files[0];
+  await download(file.url, path.join(destDir, file.filename), file.hashes && file.hashes.sha1);
+  // dependências obrigatórias (um nível)
+  for (const dep of version.dependencies || []) {
+    if (dep.dependency_type !== 'required' || !dep.project_id || seen.has(dep.project_id)) continue;
+    seen.add(dep.project_id);
+    try {
+      const v = await pickVersion(dep.project_id, 'mod', mc, loader);
+      await installFile(v, destDir, seen, mc, loader);
+    } catch { /* dependência opcional não encontrada */ }
+  }
+  return file.filename;
+}
+
+async function installProject({ projectId, type, profileId }, send) {
+  if (type === 'modpack') return installModpack(projectId, send);
+  const profile = config.get().profiles.find((p) => p.id === profileId);
+  if (!profile) throw new Error('Selecione um perfil.');
+  const dir = path.join(game.instanceDir(profile), FOLDER[type]);
+  send({ text: 'Baixando…' });
+  const v = await pickVersion(projectId, type, profile.mc, profile.loader);
+  const name = await installFile(v, dir, new Set([projectId]), profile.mc, profile.loader);
+  send({ text: `Instalado: ${name}`, done: true });
+  return name;
+}
+
+// 4b. Modpacks (.mrpack): cria um perfil novo com loader, mods e overrides
+async function installModpack(projectId, send) {
+  const v = await pickVersion(projectId, 'modpack');
+  const file = v.files.find((f) => f.primary) || v.files[0];
+  const pack = path.join(config.dirs.cache, file.filename);
+  send({ text: 'Baixando modpack…' });
+  await download(file.url, pack, file.hashes && file.hashes.sha1);
+
+  const zip = new AdmZip(pack);
+  const index = JSON.parse(zip.readAsText('modrinth.index.json'));
+  const deps = index.dependencies;
+  const mc = deps.minecraft;
+  const loader = deps['fabric-loader'] ? 'fabric' : deps.forge ? 'forge' : null;
+  if (!loader) throw new Error('Este modpack usa um loader ainda não suportado (Quilt/NeoForge).');
+
+  const info = await loaders.installLoader(loader, mc, send);
+  const profile = game.makeProfile({ name: index.name, mc, loader, ...info });
+  const dir = game.instanceDir(profile);
+
+  let n = 0;
+  for (const f of index.files) {
+    if (f.env && f.env.client === 'unsupported') continue;
+    const dest = path.resolve(dir, f.path);
+    if (!dest.startsWith(path.resolve(dir) + path.sep)) continue; // evita path traversal
+    send({ text: `Baixando mods (${++n}/${index.files.length})…` });
+    await download(f.downloads[0], dest, f.hashes && f.hashes.sha1);
+  }
+  for (const prefix of ['overrides/', 'client-overrides/']) {
+    for (const e of zip.getEntries()) {
+      if (e.isDirectory || !e.entryName.startsWith(prefix)) continue;
+      const dest = path.resolve(dir, e.entryName.slice(prefix.length));
+      if (!dest.startsWith(path.resolve(dir) + path.sep)) continue;
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, e.getData());
+    }
+  }
+  const cfg = config.get();
+  config.set({ profiles: [...cfg.profiles, profile], lastProfile: profile.id });
+  send({ text: `Modpack "${index.name}" instalado como novo perfil.`, done: true });
+  return profile;
+}
+
+module.exports = { search, installProject };

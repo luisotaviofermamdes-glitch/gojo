@@ -1,0 +1,24 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+const CHANNELS = new Set([
+  'settings:get', 'settings:set',
+  'auth:status', 'auth:login', 'auth:logout',
+  'java:list', 'java:install',
+  'mc:versions', 'profile:list', 'profile:create', 'profile:delete',
+  'game:play',
+  'modrinth:search', 'modrinth:install',
+  'folder:open', 'launcher:check', 'launcher:download',
+  'bedrock:status', 'bedrock:install', 'bedrock:launch',
+]);
+
+contextBridge.exposeInMainWorld('gojo', {
+  async call(channel, ...args) {
+    if (!CHANNELS.has(channel)) throw new Error('Canal não permitido: ' + channel);
+    const r = await ipcRenderer.invoke(channel, ...args);
+    if (!r.ok) throw new Error(r.error);
+    return r.data;
+  },
+  onProgress(cb) {
+    ipcRenderer.on('progress', (_e, payload) => cb(payload));
+  },
+});

@@ -1,0 +1,64 @@
+const fs = require('fs');
+const path = require('path');
+const { execFile } = require('child_process');
+const { app, shell } = require('electron');
+const config = require('./config');
+const game = require('./game');
+
+const isWin = process.platform === 'win32';
+const BEDROCK_PRODUCT = '9NBLGGH2JHXJ'; // Minecraft for Windows (Store)
+const LAUNCHER_PACKAGE = 'Microsoft.4297127D64EC6'; // Minecraft Launcher (Store)
+
+function ps(cmd) {
+  return new Promise((resolve) => {
+    execFile('powershell.exe', ['-NoProfile', '-Command', cmd], { timeout: 15000 }, (err, out) => resolve(err ? '' : out.trim()));
+  });
+}
+
+// Pasta .minecraft oficial (a pasta do Gojo fica em %APPDATA%\.gojo)
+function minecraftDir() {
+  return path.join(app.getPath('appData'), isWin ? '.minecraft' : process.platform === 'darwin' ? 'minecraft' : '.minecraft');
+}
+
+// 5. Botões de pastas
+async function openFolder(kind, profileId) {
+  let dir;
+  if (kind === 'minecraft') {
+    dir = minecraftDir();
+  } else {
+    const p = config.get().profiles.find((x) => x.id === profileId);
+    if (!p) throw new Error('Selecione um perfil.');
+    dir = path.join(game.instanceDir(p), kind); // mods | resourcepacks | saves
+  }
+  fs.mkdirSync(dir, { recursive: true });
+  const err = await shell.openPath(dir);
+  if (err) throw new Error(err);
+  return dir;
+}
+
+// 6. Verifica se o Minecraft Launcher oficial está instalado (Windows)
+async function officialLauncher() {
+  if (!isWin) return { supported: false, installed: false };
+  const exes = [
+    path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Minecraft Launcher', 'MinecraftLauncher.exe'),
+    path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Minecraft Launcher', 'MinecraftLauncher.exe'),
+  ];
+  if (exes.some((p) => fs.existsSync(p))) return { supported: true, installed: true };
+  const store = await ps(`(Get-AppxPackage -Name ${LAUNCHER_PACKAGE}).Version`);
+  return { supported: true, installed: !!store };
+}
+
+function openOfficialDownload() {
+  return shell.openExternal('https://www.minecraft.net/download');
+}
+
+// 5 (Bedrock): instalar / iniciar via Microsoft Store
+async function bedrockStatus() {
+  if (!isWin) return { supported: false, installed: false };
+  const v = await ps('(Get-AppxPackage -Name Microsoft.MinecraftUWP).Version');
+  return { supported: true, installed: !!v, version: v || null };
+}
+function bedrockInstall() { return shell.openExternal(`ms-windows-store://pdp/?productid=${BEDROCK_PRODUCT}`); }
+function bedrockLaunch() { return shell.openExternal('minecraft:'); }
+
+module.exports = { openFolder, officialLauncher, openOfficialDownload, bedrockStatus, bedrockInstall, bedrockLaunch };
