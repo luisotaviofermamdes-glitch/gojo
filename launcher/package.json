@@ -28,6 +28,11 @@
       "src/**",
       "renderer/**",
       "package.json"
-    ]
+    ],
+    "nsis": {
+      "artifactName": "Gojo-Launcher-Setup-${version}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }

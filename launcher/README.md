@@ -32,6 +32,12 @@ npm start
 npm test
 ```
 
+## Baixar (Windows)
+
+Sem login e sem Actions: [última versão](https://github.com/luisotaviofermamdes-glitch/gojo/releases/latest). Baixe o `Gojo-Launcher-Setup-<versão>.exe` em **Assets**.
+
+O instalador não é assinado: o Windows pode mostrar um aviso de editor desconhecido. Escolha "Mais informações" e depois "Executar assim mesmo".
+
 ## Gerar instalador (Windows)
 
 ```bash
