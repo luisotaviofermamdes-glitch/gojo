@@ -27,20 +27,32 @@ const JVM_ARGS = [
 
 // mode: 'account' (conta Microsoft que possui o jogo) ou 'demo' (demo oficial da Mojang, gratuito)
 async function play(profile, send, mode = 'account') {
+  const t0 = Date.now();
+  const mark = (label) => send({ log: `[tempo] ${label}: ${((Date.now() - t0) / 1000).toFixed(1)}s\n` });
   const cfg = config.get();
   const demo = mode === 'demo';
   const authorization = demo
     ? { access_token: '', client_token: '', uuid: '00000000000000000000000000000000', name: 'Demo', user_properties: '{}', meta: { type: 'mojang', demo: true } }
     : await auth.getAuthorization();
+  mark('autenticação');
   const java = await javaMgr.resolve(profile.mc, send);
+  mark('java pronto');
   const ramMax = Math.max(cfg.ramMax, 512);
   const ramMin = Math.min(cfg.ramMin, ramMax);
 
   const launcher = new Client();
-  launcher.on('progress', (e) => send({ text: `Baixando ${e.type}`, current: e.task, total: e.total }));
+  let lastType = null;
+  launcher.on('progress', (e) => {
+    if (e.type !== lastType) { lastType = e.type; mark(`fase ${e.type}`); }
+    send({ text: `Baixando ${e.type}`, current: e.task, total: e.total });
+  });
   launcher.on('package-extract', () => send({ text: 'Extraindo bibliotecas…' }));
   launcher.on('debug', (m) => send({ log: m + '\n' }));
-  launcher.on('data', (m) => send({ log: m + '\n' }));
+  let started = false;
+  launcher.on('data', (m) => {
+    if (!started && /Sound engine started|Setting user/.test(m)) { started = true; mark('jogo iniciado'); }
+    send({ log: m + '\n' });
+  });
   launcher.on('close', (code) => send({ text: `Jogo encerrado (código ${code}).`, done: true }));
 
   send({ text: `Iniciando com Java ${java.major} e ${ramMax} MB de RAM…` });
