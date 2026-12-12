@@ -1,12 +1,13 @@
 {
   "name": "gojo-launcher",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Gojo Launcher - launcher de Minecraft Java e Bedrock para PC",
-  "main": "main.js",
+  "main": "src/main.js",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder",
-    "postinstall": "node scripts/patch-mclc.js"
+    "test": "node --test",
+    "postinstall": "node tools/patch-mclc.js"
   },
   "dependencies": {
     "adm-zip": "^0.5.16",
@@ -24,10 +25,9 @@
       "target": "nsis"
     },
     "files": [
-      "main.js",
-      "preload.js",
       "src/**",
-      "renderer/**"
+      "renderer/**",
+      "package.json"
     ]
   }
 }

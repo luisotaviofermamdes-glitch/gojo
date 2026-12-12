@@ -1,6 +1,6 @@
 const { safeStorage } = require('electron');
 const { Auth } = require('msmc');
-const config = require('./config');
+const config = require('../settings/config');
 
 let xbox = null; // sessão Microsoft em memória
 

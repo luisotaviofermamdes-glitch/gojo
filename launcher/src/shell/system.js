@@ -2,8 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const { execFile } = require('child_process');
 const { app, shell } = require('electron');
-const config = require('./config');
-const game = require('./game');
+const config = require('../settings/config');
+const game = require('../play/launch');
 
 const isWin = process.platform === 'win32';
 const BEDROCK_PRODUCT = '9NBLGGH2JHXJ'; // Minecraft for Windows (Store)

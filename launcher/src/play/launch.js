@@ -1,10 +1,10 @@
 const fs = require('fs');
 const path = require('path');
 const { Client } = require('minecraft-launcher-core');
-const config = require('./config');
-const auth = require('./auth');
-const javaMgr = require('./java');
-const { slug } = require('./util');
+const config = require('../settings/config');
+const auth = require('../microsoft/auth');
+const javaMgr = require('../java');
+const { slug } = require('../downloads/http');
 
 // Argumentos de JVM para G1GC (pausas menores, menos travadas)
 const JVM_ARGS = [

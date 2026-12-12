@@ -1,10 +1,10 @@
 const fs = require('fs');
 const path = require('path');
 const AdmZip = require('adm-zip');
-const config = require('./config');
-const loaders = require('./loaders');
-const game = require('./game');
-const { getJson, download } = require('./util');
+const config = require('../settings/config');
+const loaders = require('../profiles/loaders');
+const game = require('../play/launch');
+const { getJson, download } = require('../downloads/http');
 
 const API = 'https://api.modrinth.com/v2';
 const FOLDER = { mod: 'mods', resourcepack: 'resourcepacks', shader: 'shaderpacks' };
