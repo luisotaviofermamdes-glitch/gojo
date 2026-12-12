@@ -1,0 +1,41 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: launcher
+    env:
+      # Sem certificado de assinatura configurado: gera o instalador sem assinar
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Rodar testes
+        run: npm test
+
+      - name: Gerar instalador (.exe)
+        run: npm run dist
+
+      - name: Enviar instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: gojo-launcher-windows
+          path: launcher/dist/*.exe
+          if-no-files-found: error
