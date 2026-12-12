@@ -8,6 +8,15 @@ const game = require('../play/launch');
 const modrinth = require('../mods/modrinth');
 const system = require('../shell/system');
 
+// Endereço de servidor: host ou host:porta (sem espaços nem caracteres estranhos)
+function cleanAddress(v) {
+  const a = String(v || '').trim();
+  if (!/^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(a) || a.length > 100) {
+    throw new Error('Endereço inválido. Use algo como mc.exemplo.com ou 192.168.0.10:25565.');
+  }
+  return a;
+}
+
 // Cada canal devolve { ok, data } ou { ok: false, error }
 function register(send) {
   const handle = (channel, fn) => {
@@ -63,11 +72,30 @@ function register(send) {
   });
 
   // Jogar: mode 'account' (conta que possui o jogo) ou 'demo' (demo oficial)
-  handle('game:play', async (id, mode) => {
+  handle('game:play', async (id, mode, server) => {
     const profile = config.get().profiles.find((p) => p.id === id);
     if (!profile) throw new Error('Perfil não encontrado.');
     config.set({ lastProfile: id });
-    await game.play(profile, send, mode === 'demo' ? 'demo' : 'account');
+    if (mode === 'demo' && server) throw new Error('O modo demo não entra em servidores. Use a conta Microsoft.');
+    const addr = server ? cleanAddress(server) : null;
+    await game.play(profile, send, mode === 'demo' ? 'demo' : 'account', 1, addr);
+    return true;
+  });
+
+  // Servidores salvos por perfil
+  handle('server:add', (profileId, name, address) => {
+    const addr = cleanAddress(address);
+    const profiles = config.get().profiles.map((p) => (p.id !== profileId ? p : {
+      ...p, servers: [...(p.servers || []), { name: String(name || addr).slice(0, 40), address: addr }],
+    }));
+    config.set({ profiles });
+    return true;
+  });
+  handle('server:remove', (profileId, index) => {
+    const profiles = config.get().profiles.map((p) => (p.id !== profileId ? p : {
+      ...p, servers: (p.servers || []).filter((_, i) => i !== Number(index)),
+    }));
+    config.set({ profiles });
     return true;
   });
 
