@@ -74,6 +74,7 @@ function register(send) {
   // Mods e packs
   handle('modrinth:search', (q) => modrinth.search(q));
   handle('modrinth:install', (q) => modrinth.installProject(q, send));
+  handle('mods:recommended', (mc) => modrinth.installRecommended(mc, send));
 
   // Pastas e Minecraft Launcher oficial
   handle('folder:open', (kind, profileId) => system.openFolder(kind, profileId));

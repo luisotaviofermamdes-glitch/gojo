@@ -224,6 +224,19 @@ async function refreshBedrock() {
 for (const id of ['#bd-install', '#bd-main-install']) $(id).addEventListener('click', () => call('bedrock:install').catch((e) => setStatus(e.message, true)));
 for (const id of ['#bd-launch', '#bd-main-launch']) $(id).addEventListener('click', () => call('bedrock:launch').catch((e) => setStatus(e.message, true)));
 
+// ---------- pacote de mods recomendado ----------
+$('#btn-mods-pack').addEventListener('click', (e) => run(e.target, async () => {
+  const mc = $('#np-version').value;
+  if (!mc) throw new Error('As versões ainda não carregaram. Verifique a internet.');
+  const r = await call('mods:recommended', mc);
+  settings.lastProfile = r.profile.id;
+  await refreshProfiles();
+  $('#play-profile').value = r.profile.id;
+  setStatus(r.failed.length
+    ? `Perfil "${r.profile.name}" criado. Sem versão para: ${r.failed.join(', ')}.`
+    : `Perfil "${r.profile.name}" criado com os mods.`);
+}));
+
 // ---------- início ----------
 (async function init() {
   try {
