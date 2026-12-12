@@ -100,4 +100,32 @@ async function installModpack(projectId, send) {
   return profile;
 }
 
-module.exports = { search, installProject };
+// Pacote recomendado: cria um perfil Fabric novo e instala mods de desempenho
+const RECOMMENDED = ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'modmenu'];
+
+async function installRecommended(mc, send) {
+  send({ text: `Criando perfil Fabric ${mc}…` });
+  const info = await loaders.installLoader('fabric', mc, send);
+  const profile = game.makeProfile({ name: `Fabric ${mc} (recomendado)`, mc, loader: 'fabric', ...info });
+  const dir = path.join(game.instanceDir(profile), 'mods');
+  const cfg = config.get();
+  config.set({ profiles: [...cfg.profiles, profile], lastProfile: profile.id });
+
+  const seen = new Set();
+  const failed = [];
+  for (const slug of RECOMMENDED) {
+    send({ text: `Instalando ${slug}…` });
+    try {
+      const v = await pickVersion(slug, 'mod', mc, 'fabric');
+      if (seen.has(v.project_id)) continue;
+      seen.add(v.project_id);
+      await installFile(v, dir, seen, mc, 'fabric');
+    } catch {
+      failed.push(slug); // sem versão para esta Minecraft: segue com os outros
+    }
+  }
+  send({ text: failed.length ? `Pacote instalado (sem: ${failed.join(', ')}).` : 'Pacote recomendado instalado.', done: true });
+  return { profile, failed };
+}
+
+module.exports = { search, installProject, installRecommended };
