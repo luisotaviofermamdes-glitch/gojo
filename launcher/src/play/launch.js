@@ -35,7 +35,7 @@ function clearVerified(profile) { try { fs.unlinkSync(markerFile(profile)); } ca
 
 // mode: 'account' (conta Microsoft que possui o jogo) ou 'demo' (demo oficial da Mojang, gratuito)
 // attempt: 1 = abertura rápida se verificada; 2 = verificação completa (após falha)
-async function play(profile, send, mode = 'account', attempt = 1) {
+async function play(profile, send, mode = 'account', attempt = 1, server = null) {
   const t0 = Date.now();
   const mark = (label) => send({ log: `[tempo] ${label}: ${((Date.now() - t0) / 1000).toFixed(1)}s\n` });
   const cfg = config.get();
@@ -76,7 +76,7 @@ async function play(profile, send, mode = 'account', attempt = 1) {
     if (code !== 0 && fast && !started) {
       clearVerified(profile);
       send({ text: 'Abertura rápida falhou; verificando tudo e tentando de novo…' });
-      play(profile, send, mode, 2).catch((err) => send({ text: err.message, done: true }));
+      play(profile, send, mode, 2, server).catch((err) => send({ text: err.message, done: true }));
       return;
     }
     send({ text: `Jogo encerrado (código ${code}).`, done: true });
@@ -90,6 +90,7 @@ async function play(profile, send, mode = 'account', attempt = 1) {
     version: { number: profile.mc, type: 'release', ...(profile.customId ? { custom: profile.customId } : {}) },
     memory: { max: `${ramMax}M`, min: `${ramMin}M` },
     customArgs: JVM_ARGS,
+    customLaunchArgs: serverArgs(profile.mc, server),
     // lista de textos, como o minecraft-launcher-core espera (ex.: ['is_demo_user'])
     ...(demo ? { features: ['is_demo_user'] } : {}),
     overrides: { gameDirectory: instanceDir(profile), fastVerify: fast },
@@ -98,9 +99,19 @@ async function play(profile, send, mode = 'account', attempt = 1) {
   return true;
 }
 
+// Argumentos para entrar direto num servidor: 1.20+ usa --quickPlayMultiplayer; antes, --server/--port
+function serverArgs(mc, server) {
+  if (!server) return [];
+  const [major, minor = 0] = String(mc).split('.').map(Number);
+  const quickPlay = major >= 26 || (major === 1 && minor >= 20);
+  if (quickPlay) return ['--quickPlayMultiplayer', server];
+  const [host, port = '25565'] = server.split(':');
+  return ['--server', host, '--port', port];
+}
+
 function makeProfile({ name, mc, loader, loaderVersion, customId }) {
   const id = slug(name) + '-' + Date.now().toString(36);
-  return { id, name, mc, loader, loaderVersion: loaderVersion || null, customId: customId || null };
+  return { id, name, mc, loader, loaderVersion: loaderVersion || null, customId: customId || null, servers: [] };
 }
 
 module.exports = { play, instanceDir, makeProfile, clearVerified };

@@ -37,6 +37,23 @@
         <p class="hint">Na primeira vez, o Gojo baixa o Minecraft e o Java necessário automaticamente. O modo demo é a versão de teste oficial da Mojang, com tempo limitado e sem a versão completa.</p>
       </div>
       <div class="card">
+        <h3>Servidores</h3>
+        <p class="hint">Entrar em servidores precisa da conta Microsoft que possui o Minecraft Java. O modo demo não entra em servidores.</p>
+        <label>Servidor salvo
+          <select id="srv-select"></select>
+        </label>
+        <div class="row">
+          <button id="btn-srv-join" class="primary">Entrar no servidor</button>
+          <button id="btn-srv-remove" class="danger">Remover</button>
+        </div>
+        <div class="grid">
+          <label>Nome <input id="srv-name" placeholder="Meu servidor"></label>
+          <label>Endereço <input id="srv-addr" placeholder="mc.exemplo.com ou IP:porta"></label>
+        </div>
+        <button id="btn-srv-add">Salvar servidor</button>
+      </div>
+
+      <div class="card">
         <h3>Mods</h3>
         <p class="hint">Cria um perfil Fabric na versão mais recente com Fabric API, Sodium, Lithium, FerriteCore e Mod Menu.</p>
         <button id="btn-mods-pack" class="primary">Instalar pacote de mods recomendado</button>

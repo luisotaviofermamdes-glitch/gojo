@@ -46,7 +46,7 @@ async function getAuthorization() {
     const mc = await xbox.getMinecraft();
     return mc.mclc();
   }
-  return null; // modo demo oficial: não usa conta, ver game.js
+  throw new Error('Entre com a conta Microsoft para jogar. Para testar sem conta, use o modo demo.');
 }
 
 async function status() {

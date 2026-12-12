@@ -102,6 +102,7 @@ async function refreshProfiles() {
   profiles = await call('profile:list');
   fillProfileSelect($('#play-profile'));
   fillProfileSelect($('#md-profile'));
+  fillServers();
   const list = $('#profile-list');
   list.innerHTML = profiles.length ? '' : '<p class="hint">Nenhum perfil ainda.</p>';
   for (const p of profiles) {
@@ -282,6 +283,43 @@ function renderCatalog() {
     }
   }
 }
+
+// ---------- servidores ----------
+function fillServers() {
+  const p = profiles.find((x) => x.id === $('#play-profile').value);
+  const list = (p && p.servers) || [];
+  $('#srv-select').innerHTML = list.length
+    ? list.map((s, i) => `<option value="${i}">${esc(s.name)} — ${esc(s.address)}</option>`).join('')
+    : '<option value="">(nenhum servidor salvo)</option>';
+}
+$('#play-profile').addEventListener('change', fillServers);
+
+$('#btn-srv-join').addEventListener('click', (e) => run(e.target, async () => {
+  const p = profiles.find((x) => x.id === $('#play-profile').value);
+  const s = p && (p.servers || [])[Number($('#srv-select').value)];
+  if (!s) throw new Error('Salve um servidor primeiro.');
+  setStatus(`Entrando em ${s.name}…`);
+  await call('game:play', p.id, 'account', s.address);
+}));
+
+$('#btn-srv-add').addEventListener('click', (e) => run(e.target, async () => {
+  const p = profiles.find((x) => x.id === $('#play-profile').value);
+  if (!p) throw new Error('Crie um perfil primeiro.');
+  await call('server:add', p.id, $('#srv-name').value.trim(), $('#srv-addr').value);
+  $('#srv-name').value = '';
+  $('#srv-addr').value = '';
+  await refreshProfiles();
+  setStatus('Servidor salvo.');
+}));
+
+$('#btn-srv-remove').addEventListener('click', (e) => run(e.target, async () => {
+  const p = profiles.find((x) => x.id === $('#play-profile').value);
+  const i = $('#srv-select').value;
+  if (!p || i === '') return;
+  await call('server:remove', p.id, Number(i));
+  await refreshProfiles();
+  setStatus('Servidor removido.');
+}));
 
 // ---------- início ----------
 (async function init() {
