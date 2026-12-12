@@ -63,6 +63,8 @@ function candidates() {
   return list;
 }
 
+let cache = null;
+
 async function detect() {
   const found = (await Promise.all(candidates().map(probe))).filter(Boolean);
   const seen = new Set();
@@ -82,6 +84,7 @@ async function install(major, send = () => {}) {
   fs.rmSync(target, { recursive: true, force: true });
   new AdmZip(zipPath).extractAllTo(target, true); // (tar.gz em Linux/macOS: instale o Java pelo sistema)
   const list = await detect();
+  cache = list;
   const j = list.find((x) => x.major === major && x.path.includes(`java${major}`));
   if (!j) throw new Error(`Falha ao instalar o Java ${major}.`);
   return j;
@@ -91,10 +94,16 @@ async function install(major, send = () => {}) {
 async function resolve(mc, send) {
   const pref = config.get().javaPref;
   const want = pref === 'auto' ? requiredMajor(mc) : Number(pref);
-  const list = await detect();
+  const list = await detectCached();
   let hit = list.find((j) => j.major === want) || (pref === 'auto' ? list.find((j) => j.major > want) : null);
   if (!hit) hit = await install(want, send);
   return hit;
 }
 
-module.exports = { detect, install, resolve, requiredMajor };
+// Cache em memória: a detecção roda uma vez ao abrir o app, não a cada clique em Jogar
+async function detectCached() {
+  if (!cache) cache = await detect();
+  return cache;
+}
+
+module.exports = { detect, detectCached, install, resolve, requiredMajor };
