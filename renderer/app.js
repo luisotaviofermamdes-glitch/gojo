@@ -1,0 +1,248 @@
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const call = (...a) => window.gojo.call(...a);
+
+let settings = null;
+let profiles = [];
+let busy = false;
+
+// ---------- status / progresso ----------
+function setStatus(text, isError = false) {
+  const el = $('#status');
+  el.textContent = text;
+  el.style.color = isError ? 'var(--danger)' : '';
+}
+
+window.gojo.onProgress((p) => {
+  if (p.text) setStatus(p.text);
+  const bar = $('#bar');
+  if (p.total) { bar.hidden = false; bar.max = p.total; bar.value = p.current || 0; }
+  if (p.done) bar.hidden = true;
+  if (p.log) {
+    const log = $('#log');
+    log.hidden = false;
+    log.textContent = (log.textContent + p.log).slice(-6000);
+    log.scrollTop = log.scrollHeight;
+  }
+});
+
+// Executa uma ação bloqueando o botão e mostrando erros
+async function run(btn, fn) {
+  if (busy) return;
+  busy = true;
+  if (btn) btn.disabled = true;
+  try { return await fn(); }
+  catch (e) { setStatus(e.message, true); }
+  finally {
+    busy = false;
+    if (btn) btn.disabled = false;
+    $('#bar').hidden = true;
+  }
+}
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- abas e edição ----------
+function showTab(name) {
+  $$('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  $$('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
+}
+$$('#tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+function applyEdition(ed) {
+  document.body.className = ed;
+  $('#ed-java').classList.toggle('active', ed === 'java');
+  $('#ed-bedrock').classList.toggle('active', ed === 'bedrock');
+  $('#tabs').style.display = ed === 'java' ? '' : 'none';
+  if (ed === 'bedrock') {
+    $$('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-bedrock'));
+    refreshBedrock();
+  } else {
+    showTab('play');
+  }
+}
+async function setEdition(ed) {
+  await call('settings:set', { edition: ed });
+  settings.edition = ed;
+  applyEdition(ed);
+}
+$('#ed-java').addEventListener('click', () => setEdition('java'));
+$('#ed-bedrock').addEventListener('click', () => setEdition('bedrock'));
+
+// ---------- conta ----------
+async function refreshAccount() {
+  const st = await call('auth:status');
+  const el = $('#account');
+  el.innerHTML = st.microsoft
+    ? 'Microsoft · <b>conectado</b>'
+    : `Perfil local · <b>${esc(st.nickname)}</b>`;
+}
+
+$('#st-save-nick').addEventListener('click', (e) => run(e.target, async () => {
+  await call('settings:set', { nickname: $('#st-nick').value.trim(), accountMode: 'offline' });
+  settings.nickname = $('#st-nick').value.trim();
+  await refreshAccount();
+  setStatus('Nickname salvo.');
+}));
+$('#btn-ms-login').addEventListener('click', (e) => run(e.target, async () => {
+  setStatus('Abrindo login da Microsoft…');
+  const r = await call('auth:login');
+  await refreshAccount();
+  setStatus(`Conectado como ${r.name}.`);
+}));
+$('#btn-ms-logout').addEventListener('click', (e) => run(e.target, async () => {
+  await call('auth:logout');
+  await refreshAccount();
+  setStatus('Sessão Microsoft encerrada.');
+}));
+
+// ---------- perfis ----------
+function profileLabel(p) {
+  return `${p.name} — ${p.mc}${p.loader && p.loader !== 'vanilla' ? ' · ' + p.loader : ''}`;
+}
+function fillProfileSelect(sel) {
+  sel.innerHTML = profiles.length
+    ? profiles.map((p) => `<option value="${esc(p.id)}">${esc(profileLabel(p))}</option>`).join('')
+    : '<option value="">(crie um perfil primeiro)</option>';
+  if (settings.lastProfile && profiles.some((p) => p.id === settings.lastProfile)) sel.value = settings.lastProfile;
+}
+async function refreshProfiles() {
+  profiles = await call('profile:list');
+  fillProfileSelect($('#play-profile'));
+  fillProfileSelect($('#md-profile'));
+  const list = $('#profile-list');
+  list.innerHTML = profiles.length ? '' : '<p class="hint">Nenhum perfil ainda.</p>';
+  for (const p of profiles) {
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.innerHTML = `<div class="info"><b>${esc(p.name)}</b><span>Minecraft ${esc(p.mc)} · ${esc(p.loader || 'vanilla')}${p.loaderVersion ? ' ' + esc(p.loaderVersion) : ''}</span></div>
+      <button data-play>Jogar</button><button data-del class="danger">Remover</button>`;
+    $('[data-play]', row).addEventListener('click', () => { $('#play-profile').value = p.id; showTab('play'); });
+    $('[data-del]', row).addEventListener('click', () => run(null, async () => {
+      await call('profile:delete', p.id);
+      await refreshProfiles();
+    }));
+    list.appendChild(row);
+  }
+}
+
+$('#np-create').addEventListener('click', (e) => run(e.target, async () => {
+  const profile = await call('profile:create', {
+    name: $('#np-name').value.trim() || 'Meu perfil',
+    mc: $('#np-version').value,
+    loader: $('#np-loader').value,
+  });
+  settings.lastProfile = profile.id;
+  await refreshProfiles();
+  setStatus(`Perfil "${profile.name}" pronto.`);
+}));
+
+// ---------- jogar ----------
+$('#btn-play').addEventListener('click', (e) => run(e.target, async () => {
+  const id = $('#play-profile').value;
+  if (!id) throw new Error('Crie um perfil na aba Perfis.');
+  await call('game:play', id);
+}));
+
+// ---------- pastas ----------
+$$('[data-folder]').forEach((b) => b.addEventListener('click', () => run(b, async () => {
+  await call('folder:open', b.dataset.folder, $('#play-profile').value);
+})));
+
+// ---------- Minecraft Launcher oficial ----------
+async function refreshOfficial() {
+  const r = await call('launcher:check');
+  const el = $('#official-status');
+  if (!r.supported) el.textContent = 'Verificação disponível apenas no Windows.';
+  else el.textContent = r.installed
+    ? 'Minecraft Launcher oficial encontrado neste computador.'
+    : 'Minecraft Launcher oficial NÃO encontrado. Você pode baixá-lo no site oficial.';
+}
+$('#btn-official').addEventListener('click', () => call('launcher:download').catch((e) => setStatus(e.message, true)));
+
+// ---------- mods e packs ----------
+$('#md-search').addEventListener('click', (e) => run(e.target, async () => {
+  const type = $('#md-type').value;
+  const profile = profiles.find((p) => p.id === $('#md-profile').value);
+  setStatus('Buscando…');
+  const hits = await call('modrinth:search', {
+    query: $('#md-query').value.trim(), type,
+    mc: type === 'modpack' ? null : profile && profile.mc,
+    loader: profile && profile.loader,
+  });
+  const box = $('#md-results');
+  box.innerHTML = hits.length ? '' : '<p class="hint">Nada encontrado.</p>';
+  for (const h of hits) {
+    const row = document.createElement('div');
+    row.className = 'card item';
+    row.innerHTML = `<img alt="" src="${esc(h.icon || '')}"><div class="info"><b>${esc(h.title)}</b><span>${esc(h.description)}</span></div><button class="primary">Instalar</button>`;
+    $('button', row).addEventListener('click', (ev) => run(ev.target, async () => {
+      await call('modrinth:install', { projectId: h.id, type, profileId: $('#md-profile').value });
+      await refreshProfiles();
+    }));
+    box.appendChild(row);
+  }
+  setStatus(`${hits.length} resultado(s).`);
+}));
+
+// ---------- configurações: RAM / Java ----------
+function bindRam() {
+  const max = $('#st-ram-max'), min = $('#st-ram-min');
+  const total = settings.totalRamMb;
+  max.min = 1024; max.max = Math.max(2048, total); max.value = settings.ramMax;
+  min.min = 512; min.max = max.max; min.value = settings.ramMin;
+  const upd = () => {
+    if (Number(min.value) > Number(max.value)) min.value = max.value;
+    $('#ram-max-label').textContent = `${(max.value / 1024).toFixed(1)} GB`;
+    $('#ram-min-label').textContent = `${(min.value / 1024).toFixed(1)} GB`;
+    $('#ram-hint').textContent = `Seu PC tem ${(total / 1024).toFixed(1)} GB. Deixe pelo menos 2 GB livres para o sistema.`;
+  };
+  const save = () => call('settings:set', { ramMax: Number(max.value), ramMin: Number(min.value) })
+    .then(() => setStatus('Memória salva.')).catch((e) => setStatus(e.message, true));
+  max.addEventListener('input', upd); min.addEventListener('input', upd);
+  max.addEventListener('change', save); min.addEventListener('change', save);
+  upd();
+}
+$('#st-java').addEventListener('change', (e) => call('settings:set', { javaPref: e.target.value })
+  .then(() => setStatus('Versão do Java salva.')).catch((err) => setStatus(err.message, true)));
+$('#java-detect').addEventListener('click', (e) => run(e.target, async () => {
+  const list = await call('java:list');
+  $('#java-list').textContent = list.length ? list.map((j) => `Java ${j.major}  ${j.path}`).join('\n') : 'Nenhum Java encontrado.';
+}));
+$$('[data-java]').forEach((b) => b.addEventListener('click', () => run(b, async () => {
+  await call('java:install', b.dataset.java);
+  setStatus(`Java ${b.dataset.java} instalado.`);
+})));
+
+// ---------- Bedrock ----------
+async function refreshBedrock() {
+  const r = await call('bedrock:status');
+  const msg = !r.supported ? 'O Minecraft Bedrock para PC só está disponível no Windows.'
+    : r.installed ? `Bedrock instalado (versão ${r.version}).` : 'Bedrock não está instalado.';
+  $('#bedrock-status').textContent = msg;
+  $('#bd-main-status').textContent = msg;
+  for (const id of ['#bd-launch', '#bd-main-launch']) $(id).disabled = !r.installed;
+  for (const id of ['#bd-install', '#bd-main-install']) $(id).disabled = !r.supported;
+}
+for (const id of ['#bd-install', '#bd-main-install']) $(id).addEventListener('click', () => call('bedrock:install').catch((e) => setStatus(e.message, true)));
+for (const id of ['#bd-launch', '#bd-main-launch']) $(id).addEventListener('click', () => call('bedrock:launch').catch((e) => setStatus(e.message, true)));
+
+// ---------- início ----------
+(async function init() {
+  try {
+    settings = await call('settings:get');
+    $('#st-nick').value = settings.nickname;
+    $('#st-java').value = settings.javaPref;
+    $('#data-dir').textContent = `Configurações e dados em: ${settings.dataDir}`;
+    bindRam();
+    applyEdition(settings.edition);
+    await refreshAccount();
+    await refreshProfiles();
+    refreshOfficial();
+    refreshBedrock();
+    const versions = await call('mc:versions').catch(() => []);
+    $('#np-version').innerHTML = versions.map((v) => `<option>${esc(v)}</option>`).join('') || '<option value="">(sem internet)</option>';
+  } catch (e) {
+    setStatus(e.message, true);
+  }
+})();

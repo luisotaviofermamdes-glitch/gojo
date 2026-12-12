@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gojo Launcher</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">Gojo <span>Launcher</span> <small>v0.2</small></div>
+    <div class="edition" role="tablist" aria-label="Edição">
+      <button id="ed-java" class="seg active">Java</button>
+      <button id="ed-bedrock" class="seg">Bedrock</button>
+    </div>
+    <div id="account" class="account"></div>
+  </header>
+
+  <nav id="tabs">
+    <button data-tab="play" class="active">Jogar</button>
+    <button data-tab="profiles">Perfis</button>
+    <button data-tab="mods">Mods e packs</button>
+    <button data-tab="settings">Configurações</button>
+  </nav>
+
+  <main>
+    <!-- JOGAR (Java) -->
+    <section id="tab-play" class="tab java-only active">
+      <div class="card">
+        <h2>Jogar Minecraft Java</h2>
+        <label>Perfil
+          <select id="play-profile"></select>
+        </label>
+        <button id="btn-play" class="primary big">Jogar</button>
+        <p class="hint">Na primeira vez, o Gojo baixa o Minecraft e o Java necessário automaticamente.</p>
+      </div>
+      <div class="card">
+        <h3>Pastas</h3>
+        <div class="row">
+          <button data-folder="minecraft">.minecraft</button>
+          <button data-folder="mods">mods</button>
+          <button data-folder="resourcepacks">resourcepacks</button>
+          <button data-folder="saves">saves</button>
+        </div>
+        <p class="hint">.minecraft abre a pasta oficial. mods, resourcepacks e saves abrem as pastas do perfil selecionado.</p>
+      </div>
+      <div class="card">
+        <h3>Minecraft Launcher oficial</h3>
+        <p id="official-status" class="hint">Verificando…</p>
+        <button id="btn-official">Abrir download oficial</button>
+      </div>
+    </section>
+
+    <!-- PERFIS -->
+    <section id="tab-profiles" class="tab java-only">
+      <div class="card">
+        <h2>Novo perfil</h2>
+        <div class="grid">
+          <label>Nome <input id="np-name" placeholder="Meu perfil"></label>
+          <label>Versão <select id="np-version"></select></label>
+          <label>Loader
+            <select id="np-loader">
+              <option value="vanilla">Vanilla</option>
+              <option value="fabric">Fabric</option>
+              <option value="forge">Forge</option>
+            </select>
+          </label>
+        </div>
+        <button id="np-create" class="primary">Criar e instalar</button>
+      </div>
+      <div class="card">
+        <h3>Seus perfis</h3>
+        <div id="profile-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- MODS -->
+    <section id="tab-mods" class="tab java-only">
+      <div class="card">
+        <h2>Mods, resource packs, shaders e modpacks</h2>
+        <div class="grid">
+          <label>Tipo
+            <select id="md-type">
+              <option value="mod">Mods</option>
+              <option value="modpack">Modpacks</option>
+              <option value="resourcepack">Resource packs</option>
+              <option value="shader">Shaders</option>
+            </select>
+          </label>
+          <label>Instalar no perfil <select id="md-profile"></select></label>
+          <label>Busca <input id="md-query" placeholder="sodium, jei, optimization…"></label>
+        </div>
+        <button id="md-search" class="primary">Buscar no Modrinth</button>
+      </div>
+      <div id="md-results" class="list"></div>
+    </section>
+
+    <!-- CONFIGURAÇÕES -->
+    <section id="tab-settings" class="tab">
+      <div class="card java-only">
+        <h2>Conta</h2>
+        <div class="grid">
+          <label>Perfil local (nickname)
+            <input id="st-nick" maxlength="16" placeholder="Player">
+          </label>
+          <div class="row end">
+            <button id="st-save-nick">Salvar nickname</button>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btn-ms-login" class="primary">Entrar com Microsoft</button>
+          <button id="btn-ms-logout">Sair da Microsoft</button>
+        </div>
+        <p class="hint">Use sua conta Microsoft para jogar online. O perfil local usa só o nickname (sem login).</p>
+      </div>
+
+      <div class="card java-only">
+        <h2>Memória (RAM)</h2>
+        <label>Máxima: <b id="ram-max-label"></b>
+          <input type="range" id="st-ram-max" step="256">
+        </label>
+        <label>Mínima: <b id="ram-min-label"></b>
+          <input type="range" id="st-ram-min" step="256">
+        </label>
+        <p class="hint" id="ram-hint"></p>
+      </div>
+
+      <div class="card java-only">
+        <h2>Java</h2>
+        <label>Versão preferida
+          <select id="st-java">
+            <option value="auto">Automática (recomendada)</option>
+            <option value="8">Java 8</option>
+            <option value="17">Java 17</option>
+            <option value="21">Java 21</option>
+          </select>
+        </label>
+        <div class="row">
+          <button id="java-detect">Detectar instalados</button>
+          <button data-java="8">Baixar Java 8</button>
+          <button data-java="17">Baixar Java 17</button>
+          <button data-java="21">Baixar Java 21</button>
+        </div>
+        <pre id="java-list" class="log small"></pre>
+      </div>
+
+      <div class="card" id="bedrock-card">
+        <h2>Bedrock</h2>
+        <p id="bedrock-status" class="hint">Verificando…</p>
+        <div class="row">
+          <button id="bd-install">Instalar (Microsoft Store)</button>
+          <button id="bd-launch" class="primary">Iniciar Bedrock</button>
+        </div>
+        <p class="hint">O Bedrock é instalado pela Microsoft Store e exige a licença da sua conta.</p>
+      </div>
+
+      <p class="hint" id="data-dir"></p>
+    </section>
+
+    <!-- Bedrock (tela principal quando a edição é Bedrock) -->
+    <section id="tab-bedrock" class="tab bedrock-only">
+      <div class="card">
+        <h2>Minecraft Bedrock</h2>
+        <p id="bd-main-status" class="hint">Verificando…</p>
+        <div class="row">
+          <button id="bd-main-install">Instalar (Microsoft Store)</button>
+          <button id="bd-main-launch" class="primary big">Iniciar Bedrock</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div id="status">Pronto.</div>
+    <progress id="bar" value="0" max="1" hidden></progress>
+    <pre id="log" class="log" hidden></pre>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
