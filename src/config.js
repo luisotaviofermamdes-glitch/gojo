@@ -8,8 +8,7 @@ const CONFIG_FILE = path.join(ROOT, 'config.json');
 
 const DEFAULTS = {
   edition: 'java',          // 'java' | 'bedrock'
-  accountMode: 'offline',   // 'microsoft' | 'offline'
-  nickname: 'Player',       // perfil local
+  accountMode: 'none',      // 'microsoft' (conta que possui o jogo) | 'none'
   ramMax: 4096,             // MB
   ramMin: 1024,             // MB
   javaPref: 'auto',         // 'auto' | '8' | '17' | '21'

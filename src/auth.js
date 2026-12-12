@@ -1,4 +1,3 @@
-const crypto = require('crypto');
 const { safeStorage } = require('electron');
 const { Auth } = require('msmc');
 const config = require('./config');
@@ -36,20 +35,9 @@ async function restoreMicrosoft() {
 
 function logoutMicrosoft() {
   xbox = null;
-  config.set({ msToken: null, accountMode: 'offline' });
+  config.set({ msToken: null, accountMode: 'none' });
 }
 
-// Perfil local com nickname (UUID offline determinístico)
-function offlineAuth(name) {
-  const h = crypto.createHash('md5').update('OfflinePlayer:' + name).digest();
-  h[6] = (h[6] & 0x0f) | 0x30;
-  h[8] = (h[8] & 0x3f) | 0x80;
-  const x = h.toString('hex');
-  const uuid = `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
-  return { access_token: uuid, client_token: uuid, uuid, name, user_properties: '{}', meta: { type: 'mojang', demo: false } };
-}
-
-function validNick(n) { return /^[A-Za-z0-9_]{3,16}$/.test(n || ''); }
 
 async function getAuthorization() {
   const cfg = config.get();
@@ -58,8 +46,7 @@ async function getAuthorization() {
     const mc = await xbox.getMinecraft();
     return mc.mclc();
   }
-  if (!validNick(cfg.nickname)) throw new Error('Nickname inválido (3–16 letras, números ou _).');
-  return offlineAuth(cfg.nickname);
+  return null; // modo demo oficial: não usa conta, ver game.js
 }
 
 async function status() {
@@ -67,9 +54,8 @@ async function status() {
   if (cfg.msToken && !xbox) await restoreMicrosoft();
   return {
     mode: cfg.accountMode,
-    nickname: cfg.nickname,
     microsoft: !!xbox,
   };
 }
 
-module.exports = { loginMicrosoft, logoutMicrosoft, getAuthorization, status, validNick };
+module.exports = { loginMicrosoft, logoutMicrosoft, getAuthorization, status };

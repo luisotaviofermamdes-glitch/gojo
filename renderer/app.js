@@ -73,17 +73,9 @@ $('#ed-bedrock').addEventListener('click', () => setEdition('bedrock'));
 async function refreshAccount() {
   const st = await call('auth:status');
   const el = $('#account');
-  el.innerHTML = st.microsoft
-    ? 'Microsoft · <b>conectado</b>'
-    : `Perfil local · <b>${esc(st.nickname)}</b>`;
+  el.innerHTML = st.microsoft ? 'Microsoft · <b>conectado</b>' : 'Não conectado';
 }
 
-$('#st-save-nick').addEventListener('click', (e) => run(e.target, async () => {
-  await call('settings:set', { nickname: $('#st-nick').value.trim(), accountMode: 'offline' });
-  settings.nickname = $('#st-nick').value.trim();
-  await refreshAccount();
-  setStatus('Nickname salvo.');
-}));
 $('#btn-ms-login').addEventListener('click', (e) => run(e.target, async () => {
   setStatus('Abrindo login da Microsoft…');
   const r = await call('auth:login');
@@ -141,7 +133,12 @@ $('#np-create').addEventListener('click', (e) => run(e.target, async () => {
 $('#btn-play').addEventListener('click', (e) => run(e.target, async () => {
   const id = $('#play-profile').value;
   if (!id) throw new Error('Crie um perfil na aba Perfis.');
-  await call('game:play', id);
+  await call('game:play', id, 'account');
+}));
+$('#btn-demo').addEventListener('click', (e) => run(e.target, async () => {
+  const id = $('#play-profile').value;
+  if (!id) throw new Error('Crie um perfil na aba Perfis.');
+  await call('game:play', id, 'demo');
 }));
 
 // ---------- pastas ----------
@@ -231,7 +228,6 @@ for (const id of ['#bd-launch', '#bd-main-launch']) $(id).addEventListener('clic
 (async function init() {
   try {
     settings = await call('settings:get');
-    $('#st-nick').value = settings.nickname;
     $('#st-java').value = settings.javaPref;
     $('#data-dir').textContent = `Configurações e dados em: ${settings.dataDir}`;
     bindRam();

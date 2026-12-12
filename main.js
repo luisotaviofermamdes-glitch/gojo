@@ -46,11 +46,7 @@ handle('settings:set', (patch) => {
   const allowed = ['edition', 'ramMax', 'ramMin', 'javaPref', 'lastProfile'];
   const clean = {};
   for (const k of allowed) if (k in patch) clean[k] = patch[k];
-  if ('nickname' in patch) {
-    if (!auth.validNick(patch.nickname)) throw new Error('Nickname inválido (3–16 letras, números ou _).');
-    clean.nickname = patch.nickname;
-  }
-  if ('accountMode' in patch && ['offline', 'microsoft'].includes(patch.accountMode)) clean.accountMode = patch.accountMode;
+  if ('accountMode' in patch && patch.accountMode === 'microsoft') clean.accountMode = 'microsoft';
   if (clean.ramMax) clean.ramMax = Math.max(1024, Math.min(Number(clean.ramMax), Math.floor(os.totalmem() / 1024 / 1024)));
   if (clean.ramMin) clean.ramMin = Math.max(512, Number(clean.ramMin));
   config.set(clean);
@@ -86,11 +82,11 @@ handle('profile:delete', (id) => {
 });
 
 // --- Jogar ---
-handle('game:play', async (id) => {
+handle('game:play', async (id, mode) => {
   const profile = config.get().profiles.find((p) => p.id === id);
   if (!profile) throw new Error('Perfil não encontrado.');
   config.set({ lastProfile: id });
-  await game.play(profile, send);
+  await game.play(profile, send, mode === 'demo' ? 'demo' : 'account');
   return true;
 });
 

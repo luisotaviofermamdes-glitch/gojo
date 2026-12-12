@@ -13,9 +13,25 @@ function instanceDir(profile) {
 }
 
 // 2 + 7. Instala (baixa) o Minecraft Java na primeira execução e inicia com a RAM escolhida
-async function play(profile, send) {
+// Argumentos de JVM para G1GC (pausas menores, menos travadas)
+const JVM_ARGS = [
+  '-XX:+UseG1GC',
+  '-XX:+ParallelRefProcEnabled',
+  '-XX:MaxGCPauseMillis=200',
+  '-XX:+UnlockExperimentalVMOptions',
+  '-XX:+DisableExplicitGC',
+  '-XX:G1HeapRegionSize=8M',
+  '-XX:G1ReservePercent=20',
+  '-XX:+PerfDisableSharedMem',
+];
+
+// mode: 'account' (conta Microsoft que possui o jogo) ou 'demo' (demo oficial da Mojang, gratuito)
+async function play(profile, send, mode = 'account') {
   const cfg = config.get();
-  const authorization = await auth.getAuthorization();
+  const demo = mode === 'demo';
+  const authorization = demo
+    ? { access_token: '', client_token: '', uuid: '00000000000000000000000000000000', name: 'Demo', user_properties: '{}', meta: { type: 'mojang', demo: true } }
+    : await auth.getAuthorization();
   const java = await javaMgr.resolve(profile.mc, send);
   const ramMax = Math.max(cfg.ramMax, 512);
   const ramMin = Math.min(cfg.ramMin, ramMax);
@@ -31,6 +47,8 @@ async function play(profile, send) {
   const proc = await launcher.launch({
     authorization,
     root: config.ROOT,
+    customArgs: JVM_ARGS,
+    features: demo ? { is_demo_user: true, demo_user: true } : {},
     javaPath: java.path,
     version: { number: profile.mc, type: 'release', ...(profile.customId ? { custom: profile.customId } : {}) },
     memory: { max: `${ramMax}M`, min: `${ramMin}M` },
