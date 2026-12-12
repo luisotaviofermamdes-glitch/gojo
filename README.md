@@ -1,6 +1,6 @@
 # Gojo Launcher
 
-Launcher de Minecraft para PC (Electron). Versão **0.3.0**.
+Launcher de Minecraft para PC (Electron). Versão **0.5.0**.
 
 ## Recursos
 
@@ -18,7 +18,11 @@ Configurações ficam em `%APPDATA%\.gojo\config.json`; instâncias em `%APPDATA
 
 ## Otimização
 
-A JVM usa G1GC com pausas limitadas (200 ms) e flags que reduzem travadas. Não é o mesmo ganho de um cliente reescrito em Rust (como o Horizon): o launcher apenas ajusta a forma de rodar o Java.
+- **Abertura rápida:** depois do primeiro jogo que inicia, o perfil fica marcado como verificado e as próximas aberturas pulam a checagem de hash de milhares de assets. Se a abertura rápida falhar antes do jogo iniciar, o launcher verifica tudo e tenta de novo sozinho.
+- **Correção no download:** o `minecraft-launcher-core` tinha um bug que impedia bibliotecas corrompidas de serem baixadas de novo. O `npm install` aplica a correção (`scripts/patch-mclc.js`) e a versão do pacote fica fixada em 3.18.2.
+- **Java em cache:** a lista de Java é detectada ao abrir o app, então o clique em Jogar não espera essa busca.
+- **JVM:** G1GC com pausas limitadas (200 ms). Não é o mesmo ganho de um cliente reescrito em Rust (como o Horizon).
+- **Medição:** o log mostra o tempo de cada etapa (`[tempo]`).
 
 ## Rodar
 

@@ -6,13 +6,6 @@ const auth = require('./auth');
 const javaMgr = require('./java');
 const { slug } = require('./util');
 
-function instanceDir(profile) {
-  const dir = path.join(config.dirs.instances, profile.id);
-  for (const sub of ['mods', 'resourcepacks', 'saves', 'shaderpacks']) fs.mkdirSync(path.join(dir, sub), { recursive: true });
-  return dir;
-}
-
-// 2 + 7. Instala (baixa) o Minecraft Java na primeira execução e inicia com a RAM escolhida
 // Argumentos de JVM para G1GC (pausas menores, menos travadas)
 const JVM_ARGS = [
   '-XX:+UseG1GC',
@@ -25,8 +18,24 @@ const JVM_ARGS = [
   '-XX:+PerfDisableSharedMem',
 ];
 
+function instanceDir(profile) {
+  const dir = path.join(config.dirs.instances, profile.id);
+  for (const sub of ['mods', 'resourcepacks', 'saves', 'shaderpacks']) fs.mkdirSync(path.join(dir, sub), { recursive: true });
+  return dir;
+}
+
+// Marcador: o perfil já iniciou com sucesso nesta versão, então dá para pular a re-checagem de hash
+const markerFile = (profile) => path.join(instanceDir(profile), '.gojo-verified');
+const versionKey = (profile) => `${profile.mc}|${profile.customId || ''}`;
+function isVerified(profile) {
+  try { return fs.readFileSync(markerFile(profile), 'utf8') === versionKey(profile); } catch { return false; }
+}
+function markVerified(profile) { fs.writeFileSync(markerFile(profile), versionKey(profile)); }
+function clearVerified(profile) { try { fs.unlinkSync(markerFile(profile)); } catch { /* não existe */ } }
+
 // mode: 'account' (conta Microsoft que possui o jogo) ou 'demo' (demo oficial da Mojang, gratuito)
-async function play(profile, send, mode = 'account') {
+// attempt: 1 = abertura rápida se verificada; 2 = verificação completa (após falha)
+async function play(profile, send, mode = 'account', attempt = 1) {
   const t0 = Date.now();
   const mark = (label) => send({ log: `[tempo] ${label}: ${((Date.now() - t0) / 1000).toFixed(1)}s\n` });
   const cfg = config.get();
@@ -40,6 +49,9 @@ async function play(profile, send, mode = 'account') {
   const ramMax = Math.max(cfg.ramMax, 512);
   const ramMin = Math.min(cfg.ramMin, ramMax);
 
+  const fast = attempt === 1 && isVerified(profile);
+  send({ text: fast ? 'Abrindo (arquivos já verificados)…' : 'Verificando e preparando arquivos…' });
+
   const launcher = new Client();
   let lastType = null;
   launcher.on('progress', (e) => {
@@ -48,23 +60,38 @@ async function play(profile, send, mode = 'account') {
   });
   launcher.on('package-extract', () => send({ text: 'Extraindo bibliotecas…' }));
   launcher.on('debug', (m) => send({ log: m + '\n' }));
+
   let started = false;
   launcher.on('data', (m) => {
-    if (!started && /Sound engine started|Setting user/.test(m)) { started = true; mark('jogo iniciado'); }
+    if (!started && /Sound engine started|Setting user/.test(m)) {
+      started = true;
+      mark('jogo iniciado');
+      markVerified(profile);
+    }
     send({ log: m + '\n' });
   });
-  launcher.on('close', (code) => send({ text: `Jogo encerrado (código ${code}).`, done: true }));
+
+  launcher.on('close', (code) => {
+    // Falhou antes do jogo iniciar numa abertura rápida: provavelmente arquivo corrompido.
+    if (code !== 0 && fast && !started) {
+      clearVerified(profile);
+      send({ text: 'Abertura rápida falhou; verificando tudo e tentando de novo…' });
+      play(profile, send, mode, 2).catch((err) => send({ text: err.message, done: true }));
+      return;
+    }
+    send({ text: `Jogo encerrado (código ${code}).`, done: true });
+  });
 
   send({ text: `Iniciando com Java ${java.major} e ${ramMax} MB de RAM…` });
   const proc = await launcher.launch({
     authorization,
     root: config.ROOT,
-    customArgs: JVM_ARGS,
-    features: demo ? { is_demo_user: true, demo_user: true } : {},
     javaPath: java.path,
     version: { number: profile.mc, type: 'release', ...(profile.customId ? { custom: profile.customId } : {}) },
     memory: { max: `${ramMax}M`, min: `${ramMin}M` },
-    overrides: { gameDirectory: instanceDir(profile) },
+    customArgs: JVM_ARGS,
+    features: demo ? { is_demo_user: true, demo_user: true } : {},
+    overrides: { gameDirectory: instanceDir(profile), fastVerify: fast },
   });
   if (!proc) throw new Error('Não foi possível iniciar o jogo.');
   return true;
@@ -75,4 +102,4 @@ function makeProfile({ name, mc, loader, loaderVersion, customId }) {
   return { id, name, mc, loader, loaderVersion: loaderVersion || null, customId: customId || null };
 }
 
-module.exports = { play, instanceDir, makeProfile };
+module.exports = { play, instanceDir, makeProfile, clearVerified };
