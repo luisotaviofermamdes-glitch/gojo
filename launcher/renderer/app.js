@@ -237,6 +237,52 @@ $('#btn-mods-pack').addEventListener('click', (e) => run(e.target, async () => {
     : `Perfil "${r.profile.name}" criado com os mods.`);
 }));
 
+// ---------- catálogo de mods ----------
+const CATALOG = [
+  { cat: 'Desempenho', items: [
+    ['sodium', 'Sodium', 'Renderização muito mais rápida (mais FPS).'],
+    ['lithium', 'Lithium', 'Otimiza o jogo sem mudar o comportamento.'],
+    ['ferrite-core', 'FerriteCore', 'Reduz o uso de memória.'],
+    ['entityculling', 'Entity Culling', 'Não renderiza entidades escondidas.'],
+    ['immediatelyfast', 'ImmediatelyFast', 'Acelera a renderização de HUD e desenhos.'],
+  ]},
+  { cat: 'Visual', items: [
+    ['iris', 'Iris Shaders', 'Carrega shaders (funciona com Sodium).'],
+    ['continuity', 'Continuity', 'Texturas conectadas em vidro e estantes.'],
+  ]},
+  { cat: 'Utilidades', items: [
+    ['modmenu', 'Mod Menu', 'Lista e configura os mods instalados.'],
+    ['xaeros-minimap', "Xaero's Minimap", 'Minimapa e mapa do mundo.'],
+    ['roughly-enough-items', 'REI', 'Consulta de receitas e itens.'],
+    ['appleskin', 'AppleSkin', 'Mostra a fome e a saturação de cada comida.'],
+  ]},
+];
+
+function renderCatalog() {
+  const box = $('#catalog');
+  box.innerHTML = '';
+  for (const group of CATALOG) {
+    const h = document.createElement('h3');
+    h.textContent = group.cat;
+    h.style.marginTop = '12px';
+    box.appendChild(h);
+    for (const [slug, name, desc] of group.items) {
+      const row = document.createElement('div');
+      row.className = 'item';
+      row.innerHTML = `<div class="info"><b>${esc(name)}</b><span>${esc(desc)}</span></div><button class="primary">Instalar</button>`;
+      $('button', row).addEventListener('click', (ev) => run(ev.target, async () => {
+        const profile = profiles.find((p) => p.id === $('#md-profile').value);
+        if (!profile) throw new Error('Crie um perfil antes de instalar mods.');
+        if (profile.loader !== 'fabric') throw new Error('Este catálogo é para perfis Fabric. Crie um perfil Fabric.');
+        setStatus(`Instalando ${name}…`);
+        await call('modrinth:install', { projectId: slug, type: 'mod', profileId: profile.id });
+        setStatus(`${name} instalado em "${profile.name}".`);
+      }));
+      box.appendChild(row);
+    }
+  }
+}
+
 // ---------- início ----------
 (async function init() {
   try {
@@ -247,6 +293,7 @@ $('#btn-mods-pack').addEventListener('click', (e) => run(e.target, async () => {
     applyEdition(settings.edition);
     await refreshAccount();
     await refreshProfiles();
+    renderCatalog();
     refreshOfficial();
     refreshBedrock();
     const versions = await call('mc:versions').catch(() => []);
