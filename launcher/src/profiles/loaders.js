@@ -1,9 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
-const config = require('./config');
-const javaMgr = require('./java');
-const { getJson, download } = require('./util');
+const config = require('../settings/config');
+const javaMgr = require('../java');
+const { getJson, download } = require('../downloads/http');
 
 const MANIFEST = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 

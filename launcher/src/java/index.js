@@ -3,20 +3,13 @@ const os = require('os');
 const path = require('path');
 const { execFile } = require('child_process');
 const AdmZip = require('adm-zip');
-const config = require('./config');
-const { download } = require('./util');
+const config = require('../settings/config');
+const { download } = require('../downloads/http');
 
 const isWin = process.platform === 'win32';
 const exe = isWin ? 'java.exe' : 'java';
 
-// Java exigido por cada versão do Minecraft
-function requiredMajor(mc) {
-  const [, minor, patch = 0] = mc.split('.').map(Number);
-  if (minor <= 16) return 8;
-  if (minor === 17) return 17;
-  if (minor < 20 || (minor === 20 && patch < 5)) return 17;
-  return 21;
-}
+const { requiredMajor } = require('./requirements');
 
 function probe(javaPath) {
   return new Promise((resolve) => {
