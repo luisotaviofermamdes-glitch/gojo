@@ -90,7 +90,8 @@ async function play(profile, send, mode = 'account', attempt = 1) {
     version: { number: profile.mc, type: 'release', ...(profile.customId ? { custom: profile.customId } : {}) },
     memory: { max: `${ramMax}M`, min: `${ramMin}M` },
     customArgs: JVM_ARGS,
-    features: demo ? { is_demo_user: true, demo_user: true } : {},
+    // lista de textos, como o minecraft-launcher-core espera (ex.: ['is_demo_user'])
+    ...(demo ? { features: ['is_demo_user'] } : {}),
     overrides: { gameDirectory: instanceDir(profile), fastVerify: fast },
   });
   if (!proc) throw new Error('Não foi possível iniciar o jogo.');
