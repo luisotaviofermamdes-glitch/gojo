@@ -108,6 +108,9 @@
           <h2>Novo perfil</h2>
           <div class="grid">
             <label>Nome <input id="np-name" placeholder="Meu perfil"></label>
+            <label>Tipo de versão <select id="np-version-type">
+              <option value="release">Release</option><option value="snapshot">Snapshot</option><option value="old_beta">Beta</option><option value="old_alpha">Alpha / Classic</option><option value="all">Todas</option>
+            </select></label>
             <label>Versão <select id="np-version"></select></label>
             <label>Loader
               <select id="np-loader">
@@ -121,6 +124,7 @@
             <label>Versão do loader <select id="np-loader-ver"></select></label>
           </div>
           <button id="np-create" class="primary">Criar e instalar</button>
+          <p class="hint">Alpha / Classic e Beta são versões históricas. Algumas não aceitam loaders modernos; use Vanilla quando não houver suporte.</p>
         </div>
         <div class="card">
           <h2>Seus perfis</h2>
@@ -174,6 +178,9 @@
           <h2>Instalar um cliente dentro do Gojo</h2>
           <p class="hint">Cria uma instância Minecraft pronta para jogar. O Gojo instala o loader escolhido e prepara a versão correta do Java. Na primeira abertura, descarrega os ficheiros oficiais do Minecraft.</p>
           <div class="grid">
+            <label>Tipo de versão <select id="client-version-type">
+              <option value="release">Release</option><option value="snapshot">Snapshot</option><option value="old_beta">Beta</option><option value="old_alpha">Alpha / Classic</option><option value="all">Todas</option>
+            </select></label>
             <label>Versão do Minecraft <select id="client-mc-version"></select></label>
             <label>Tipo de cliente <select id="client-loader">
               <option value="fabric">Fabric — mods e desempenho</option>
