@@ -44,10 +44,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 // ---------- abas e edição ----------
 function showTab(name) {
-  $$('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
-  $$('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
+  $$$('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  $$$('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
 }
-$$('#tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+$$$('#tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
 function applyEdition(ed) {
   document.body.className = ed;
@@ -55,7 +55,7 @@ function applyEdition(ed) {
   $('#ed-bedrock').classList.toggle('active', ed === 'bedrock');
   $('#tabs').style.display = ed === 'java' ? '' : 'none';
   if (ed === 'bedrock') {
-    $$('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-bedrock'));
+    $$$('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-bedrock'));
     refreshBedrock();
   } else {
     showTab('play');
@@ -293,7 +293,7 @@ $('#btn-play').addEventListener('click', (e) => run(e.target, async () => {
 }));
 
 // ---------- pastas ----------
-$$('[data-folder]').forEach((b) => b.addEventListener('click', () => run(b, async () => {
+$$$('[data-folder]').forEach((b) => b.addEventListener('click', () => run(b, async () => {
   await call('folder:open', b.dataset.folder, $('#play-profile').value);
 })));
 
@@ -371,7 +371,7 @@ $('#hub-search').addEventListener('click', (e) => run(e.target, () => searchModL
 $('#hub-query').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') run($('#hub-search'), () => searchModLibrary());
 });
-$('[data-hub-query]').forEach((b) => b.addEventListener('click', () => {
+$$('[data-hub-query]').forEach((b) => b.addEventListener('click', () => {
   $('#hub-query').value = b.dataset.hubQuery;
   run(b, () => searchModLibrary(b.dataset.hubQuery));
 }));
@@ -406,7 +406,7 @@ $('#java-detect').addEventListener('click', (e) => run(e.target, async () => {
   const list = await call('java:list');
   $('#java-list').textContent = list.length ? list.map((j) => `Java ${j.major}  ${j.path}`).join('\n') : 'Nenhum Java encontrado.';
 }));
-$$('[data-java]').forEach((b) => b.addEventListener('click', () => run(b, async () => {
+$$$('[data-java]').forEach((b) => b.addEventListener('click', () => run(b, async () => {
   await call('java:install', b.dataset.java);
   setStatus(`Java ${b.dataset.java} instalado.`);
 })));
@@ -539,9 +539,9 @@ function renderTopVersions(list) {
 }
 
 // Itens do menu que abrem uma seção específica
-$$('[data-md]').forEach((b) => b.addEventListener('click', () => { $('#md-type').value = b.dataset.md; }));
+$$$('[data-md]').forEach((b) => b.addEventListener('click', () => { $('#md-type').value = b.dataset.md; }));
 
-$$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
+$$$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
   setTimeout(() => $('#' + b.dataset.scroll).scrollIntoView({ behavior: 'smooth' }), 60);
 }));
 
