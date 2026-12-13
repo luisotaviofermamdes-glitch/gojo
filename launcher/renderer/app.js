@@ -284,8 +284,9 @@ $('#btn-install-client').addEventListener('click', (e) => run(e.target, async ()
   const name = $('#client-profile-name').value.trim() || 'Meu Cliente Gojo';
   if (!mc) throw new Error('Escolha uma versão do Minecraft.');
   setStatus('A instalar o loader e preparar o Java necessário…');
-  const profile = await call('profile:create', { name, mc, loader });
+  // Prepara o Java antes de criar o perfil; se o download falhar, não deixa um perfil incompleto.
   await call('java:prepare', mc);
+  const profile = await call('profile:create', { name, mc, loader });
   settings.lastProfile = profile.id;
   await refreshProfiles();
   $('#play-profile').value = profile.id;
