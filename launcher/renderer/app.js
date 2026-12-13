@@ -225,8 +225,10 @@ $('#np-create').addEventListener('click', (e) => run(e.target, async () => {
 $('#btn-play').addEventListener('click', (e) => run(e.target, async () => {
   const id = $('#play-profile').value;
   if (!id) throw new Error('Crie um perfil na aba Versões.');
-  // O botão JOGAR nunca inicia o login Microsoft automaticamente.
-  // Usa sempre o Perfil Local configurado pelo utilizador.
+  // Usa exatamente a conta ativa escolhida no menu superior.
+  const account = await call('auth:status');
+  const name = account.active?.name || 'conta selecionada';
+  setStatus(`A preparar Minecraft com ${name}…`);
   await call('game:play', id, 'account');
 }));
 
