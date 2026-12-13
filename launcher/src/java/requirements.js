@@ -4,6 +4,15 @@ function requiredMajor(mc) {
   const id = String(mc || '');
   // Alpha, Beta e versões Classic antigas usam Java 8.
   if (/^[abc]\d/i.test(id) || /^rd-/i.test(id)) return 8;
+  // Snapshots com identificador anual (ex.: 25w14a) seguem a geração Java da época.
+  const snapshot = /^(\d{2})w/i.exec(id);
+  if (snapshot) {
+    const year = Number(snapshot[1]);
+    if (year >= 26) return 25;
+    if (year >= 24) return 21;
+    if (year >= 22) return 17;
+    return 8;
+  }
   const match = /^(\d+)\.(\d+)(?:\.(\d+))?/.exec(id);
   if (!match) return 8;
   const major = Number(match[1]);
