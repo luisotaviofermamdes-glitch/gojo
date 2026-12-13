@@ -180,11 +180,6 @@ $('#btn-play').addEventListener('click', (e) => run(e.target, async () => {
     await call('game:play', id, 'account');
   }
 }));
-$('#btn-demo').addEventListener('click', (e) => run(e.target, async () => {
-  const id = $('#play-profile').value;
-  if (!id) throw new Error('Crie um perfil na aba Perfis.');
-  await call('game:play', id, 'demo');
-}));
 
 // ---------- pastas ----------
 $$('[data-folder]').forEach((b) => b.addEventListener('click', () => run(b, async () => {
