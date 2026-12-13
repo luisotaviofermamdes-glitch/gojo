@@ -218,13 +218,19 @@ $('#md-search').addEventListener('click', (e) => run(e.target, async () => {
 function bindRam() {
   const max = $('#st-ram-max'), min = $('#st-ram-min');
   const total = settings.totalRamMb;
-  max.min = 1024; max.max = Math.max(2048, total); max.value = settings.ramMax;
-  min.min = 512; min.max = max.max; min.value = settings.ramMin;
+  // Limita o heap a metade da RAM física e arredonda para o passo de 256 MB.
+  const safeMax = Math.max(512, Math.floor((total * 0.5) / 256) * 256);
+  max.min = Math.min(1024, safeMax);
+  max.max = safeMax;
+  max.value = Math.min(Number(settings.ramMax) || 2048, safeMax);
+  min.min = Math.min(512, safeMax);
+  min.max = safeMax;
+  min.value = Math.min(Number(settings.ramMin) || 512, Number(max.value));
   const upd = () => {
     if (Number(min.value) > Number(max.value)) min.value = max.value;
     $('#ram-max-label').textContent = `${(max.value / 1024).toFixed(1)} GB`;
     $('#ram-min-label').textContent = `${(min.value / 1024).toFixed(1)} GB`;
-    $('#ram-hint').textContent = `Seu PC tem ${(total / 1024).toFixed(1)} GB. Deixe pelo menos 2 GB livres para o sistema.`;
+    $('#ram-hint').textContent = `Seu PC tem ${(total / 1024).toFixed(1)} GB. O Gojo reserva pelo menos metade para o Windows e outros programas.`;
   };
   const save = () => call('settings:set', { ramMax: Number(max.value), ramMin: Number(min.value) })
     .then(() => setStatus('Memória salva.')).catch((e) => setStatus(e.message, true));
