@@ -63,7 +63,7 @@ function register(send) {
   handle('java:prepare', (mc) => javaMgr.resolve(String(mc), send));
 
   // Perfis e versões
-  handle('mc:versions', () => loaders.mcVersions());
+  handle('mc:versions', (type) => loaders.mcVersions(type));
   handle('loader:versions', (mc, loader) => loaders.loaderVersions(String(mc), String(loader)));
   handle('profile:list', () => config.get().profiles);
   handle('profile:create', async ({ name, mc, loader, version }) => {
