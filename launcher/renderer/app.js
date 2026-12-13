@@ -73,7 +73,19 @@ $('#ed-bedrock').addEventListener('click', () => setEdition('bedrock'));
 async function refreshAccount() {
   const st = await call('auth:status');
   const el = $('#account');
-  el.innerHTML = st.microsoft ? 'Microsoft · <b>conectado</b>' : st.offline ? `Perfil local · <b>${esc(st.username)}</b>` : 'Não conectado';
+  el.innerHTML = st.active ? `${esc(st.active.type.toUpperCase())} · <b>${esc(st.active.name)}</b>` : 'Não conectado';
+  const list = $('#account-list');
+  if (list) {
+    list.innerHTML = '';
+    for (const a of st.accounts || []) {
+      const row = document.createElement('div'); row.className = 'item';
+      row.innerHTML = `<div class="info"><b>${esc(a.name)}</b><span>${esc(a.type)}</span></div><button data-select>Usar</button>${a.id !== 'offline' ? '<button data-remove class="danger">Remover</button>' : ''}`;
+      $('[data-select]', row).addEventListener('click', () => run(null, async () => { await call('auth:select', a.id); await refreshAccount(); setStatus('Conta selecionada: '+a.name); }));
+      const rm = $('[data-remove]', row);
+      if (rm) rm.addEventListener('click', () => run(rm, async () => { await call('auth:remove', a.id); await refreshAccount(); setStatus('Conta removida.'); }));
+      list.appendChild(row);
+    }
+  }
 }
 
 $('#btn-offline-use').addEventListener('click', (e) => run(e.target, async () => {
@@ -95,6 +107,11 @@ $('#btn-ms-logout').addEventListener('click', (e) => run(e.target, async () => {
   await call('auth:logout');
   await refreshAccount();
   setStatus('Sessão Microsoft encerrada.');
+}));
+
+$('#btn-ely-login').addEventListener('click', (e) => run(e.target, async () => {
+  const r = await call('auth:login-elyby', $('#ely-user').value.trim(), $('#ely-pass').value, $('#ely-code').value.trim());
+  $('#ely-pass').value = ''; $('#ely-code').value = ''; await refreshAccount(); setStatus('Conta Ely.by ligada: '+r.name);
 }));
 
 // ---------- perfis ----------
@@ -171,7 +188,7 @@ $('#btn-play').addEventListener('click', (e) => run(e.target, async () => {
   if (!id) throw new Error('Crie um perfil na aba Versões.');
   // O botão JOGAR nunca inicia o login Microsoft automaticamente.
   // Usa sempre o Perfil Local configurado pelo utilizador.
-  await call('game:play', id, 'offline');
+  await call('game:play', id, 'account');
 }));
 
 // ---------- pastas ----------
@@ -347,7 +364,7 @@ $('#btn-srv-join').addEventListener('click', (e) => run(e.target, async () => {
   if (!s) throw new Error('Salve um servidor primeiro.');
   setStatus(`Entrando em ${s.name}…`);
   // A entrada em servidores também usa o Perfil Local, sem login automático.
-  await call('game:play', p.id, 'offline', s.address);
+  await call('game:play', p.id, 'account', s.address);
 }));
 
 $('#btn-srv-add').addEventListener('click', (e) => run(e.target, async () => {
