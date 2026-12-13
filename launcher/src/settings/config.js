@@ -10,7 +10,7 @@ const DEFAULTS = {
   edition: 'java',          // 'java' | 'bedrock'
   accountMode: 'offline',    // 'offline' (perfil local) | 'microsoft'
   offlineUsername: 'GojoPlayer',
-  ramMax: 4096,             // MB
+  ramMax: 2048,             // MB
   ramMin: 1024,             // MB
   javaPref: 'auto',         // 'auto' | '8' | '17' | '21'
   msToken: null,            // token de refresh (criptografado)
