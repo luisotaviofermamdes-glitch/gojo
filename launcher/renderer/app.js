@@ -138,14 +138,10 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAccou
 
 $('#btn-local-account').addEventListener('click', (e) => run(e.target, async () => {
   const username = $('#settings-offline-name').value.trim();
-  if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) {
-    throw new Error('O nickname local deve ter 3 a 16 caracteres: letras, números ou _.');
-  }
-  await call('settings:set', { offlineUsername: username });
-  await call('auth:select', 'offline');
-  settings.offlineUsername = username;
+  const account = await call('auth:create-local', username);
+  $('#settings-offline-name').value = '';
   await refreshAccount();
-  setStatus('Conta local selecionada: ' + username);
+  setStatus('Conta Perfil Local criada e selecionada: ' + account.name);
 }));
 
 $('#btn-ms-login').addEventListener('click', (e) => run(e.target, async () => {
