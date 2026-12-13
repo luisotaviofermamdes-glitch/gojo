@@ -1,4 +1,4 @@
-const { ipcMain } = require('electron');
+const { ipcMain, dialog, BrowserWindow } = require('electron');
 const os = require('os');
 const config = require('../settings/config');
 const auth = require('../microsoft/auth');
@@ -103,6 +103,33 @@ function register(send) {
     }));
     config.set({ profiles });
     return true;
+  });
+
+  // Adicionar um ficheiro .jar local à pasta mods do perfil selecionado.
+  handle('mod:upload', async (profileId) => {
+    const profile = config.get().profiles.find((p) => p.id === profileId);
+    if (!profile) throw new Error('Selecione um perfil válido.');
+    if (!profile.loader || profile.loader === 'vanilla') throw new Error('Este perfil é Vanilla. Crie um perfil com Fabric, Forge, NeoForge ou Quilt para usar mods.');
+    const win = BrowserWindow.getAllWindows()[0];
+    const picked = await dialog.showOpenDialog(win, {
+      title: 'Selecionar mod do Minecraft',
+      properties: ['openFile'],
+      filters: [{ name: 'Mods do Minecraft (.jar)', extensions: ['jar'] }],
+    });
+    if (picked.canceled || !picked.filePaths.length) return { cancelled: true };
+    const source = picked.filePaths[0];
+    const stat = require('fs').statSync(source);
+    if (!stat.isFile() || stat.size === 0) throw new Error('O ficheiro selecionado está vazio ou é inválido.');
+    if (stat.size > 200 * 1024 * 1024) throw new Error('O mod excede o limite de 200 MB.');
+    const fs = require('fs');
+    const path = require('path');
+    const dir = path.join(game.instanceDir(profile), 'mods');
+    fs.mkdirSync(dir, { recursive: true });
+    const name = path.basename(source);
+    const destination = path.join(dir, name);
+    if (fs.existsSync(destination)) throw new Error('Já existe um mod com esse nome nesta pasta.');
+    fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
+    return { name, profile: profile.name };
   });
 
   // Mods e packs
