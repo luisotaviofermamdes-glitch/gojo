@@ -41,8 +41,9 @@ function register(send) {
       clean.offlineUsername = String(clean.offlineUsername).trim();
       if (!/^[A-Za-z0-9_]{3,16}$/.test(clean.offlineUsername)) throw new Error('Nickname local inválido: usa 3 a 16 letras, números ou _.');
     }
-    if (clean.ramMax) clean.ramMax = Math.max(1024, Math.min(Number(clean.ramMax), Math.floor(os.totalmem() / 1024 / 1024)));
-    if (clean.ramMin) clean.ramMin = Math.max(512, Number(clean.ramMin));
+    const safeRamMax = Math.max(512, Math.floor((os.totalmem() / 1024 / 1024) * 0.5));
+    if ('ramMax' in clean) clean.ramMax = Math.max(512, Math.min(Number(clean.ramMax) || 2048, safeRamMax));
+    if ('ramMin' in clean) clean.ramMin = Math.min(Math.max(512, Number(clean.ramMin) || 512), Number(clean.ramMax || config.get().ramMax), safeRamMax);
     config.set(clean);
     return true;
   });
