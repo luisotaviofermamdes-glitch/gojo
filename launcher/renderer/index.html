@@ -52,6 +52,12 @@
             <label>Perfil
               <select id="play-profile"></select>
             </label>
+            <label>Perfil local (não é uma conta Microsoft)
+              <input id="offline-name" maxlength="16" placeholder="GojoPlayer" autocomplete="off">
+            </label>
+            <div class="row">
+              <button id="btn-offline-use" class="primary">Usar perfil local</button>
+            </div>
             <div class="row">
               <button id="btn-play" class="big-play">JOGAR</button>
               <button id="btn-demo">Modo demo (grátis)</button>
@@ -81,7 +87,7 @@
 
         <div class="card">
           <h2>Servidores</h2>
-          <p class="hint">Entrar em servidores precisa da conta Microsoft que possui o Minecraft Java. O modo demo não entra em servidores.</p>
+          <p class="hint">Com Perfil Local, só podes entrar em servidores que aceitem jogadores offline. Servidores premium exigem Microsoft.</p>
           <label>Servidor salvo
             <select id="srv-select"></select>
           </label>
