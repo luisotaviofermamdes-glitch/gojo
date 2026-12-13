@@ -251,9 +251,16 @@ $('#np-loader').addEventListener('change', refreshLoaderVersions);
 $('#np-version').addEventListener('change', refreshLoaderVersions);
 
 async function fillMinecraftVersions(select, type) {
-  const versions = await call('mc:versions', type).catch(() => []);
-  select.innerHTML = versions.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('') || '<option value="">(sem versões disponíveis)</option>';
-  return versions;
+  select.innerHTML = '<option value="">Carregando versões…</option>';
+  try {
+    const versions = await call('mc:versions', type);
+    select.innerHTML = versions.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('') || '<option value="">(sem versões disponíveis)</option>';
+    return versions;
+  } catch (e) {
+    select.innerHTML = '<option value="">(erro ao carregar versões)</option>';
+    setStatus('Não foi possível carregar as versões do Minecraft: ' + e.message, true);
+    return [];
+  }
 }
 $('#np-version-type').addEventListener('change', async () => {
   await fillMinecraftVersions($('#np-version'), $('#np-version-type').value);
