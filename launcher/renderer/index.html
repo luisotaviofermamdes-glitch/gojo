@@ -8,207 +8,242 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <div class="brand">Gojo <span>Launcher</span> <small>v0.2</small></div>
-    <div class="edition" role="tablist" aria-label="Edição">
-      <button id="ed-java" class="seg active">Java</button>
-      <button id="ed-bedrock" class="seg">Bedrock</button>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">G</div>
+      <div class="name"><b>Gojo</b><span>Launcher</span></div>
     </div>
-    <div id="account" class="account"></div>
-  </header>
+    <nav id="tabs">
+      <button data-tab="play" class="active">Início</button>
+      <button data-tab="profiles">Versões</button>
+      <button data-tab="mods">Mods</button>
+      <button data-tab="mods" data-scroll="catalog">Catálogo de Mods</button>
+      <button data-tab="mods" data-md="modpack">Instalar Modpacks</button>
+      <button data-tab="settings">Configurações</button>
+      <button data-tab="about">Sobre</button>
+    </nav>
+    <div class="side-foot">
+      <b>Minecraft Java</b>
+      <span>Todas as versões em um só lugar</span>
+    </div>
+  </aside>
 
-  <nav id="tabs">
-    <button data-tab="play" class="active">Jogar</button>
-    <button data-tab="profiles">Perfis</button>
-    <button data-tab="mods">Mods e packs</button>
-    <button data-tab="settings">Configurações</button>
-  </nav>
+  <div class="main">
+    <header class="top">
+      <div class="edition" role="tablist" aria-label="Edição">
+        <button id="ed-java" class="seg active">Java</button>
+        <button id="ed-bedrock" class="seg">Bedrock</button>
+      </div>
+      <div id="account" class="account"></div>
+    </header>
 
-  <main>
-    <!-- JOGAR (Java) -->
-    <section id="tab-play" class="tab java-only active">
-      <div class="card">
-        <h2>Jogar Minecraft Java</h2>
-        <label>Perfil
-          <select id="play-profile"></select>
-        </label>
-        <button id="btn-play" class="primary big">Jogar com conta Microsoft</button>
-        <button id="btn-demo" class="big">Jogar modo demo (grátis)</button>
-        <p class="hint">Na primeira vez, o Gojo baixa o Minecraft e o Java necessário automaticamente. O modo demo é a versão de teste oficial da Mojang, com tempo limitado e sem a versão completa.</p>
-      </div>
-      <div class="card">
-        <h3>Servidores</h3>
-        <p class="hint">Entrar em servidores precisa da conta Microsoft que possui o Minecraft Java. O modo demo não entra em servidores.</p>
-        <label>Servidor salvo
-          <select id="srv-select"></select>
-        </label>
-        <div class="row">
-          <button id="btn-srv-join" class="primary">Entrar no servidor</button>
-          <button id="btn-srv-remove" class="danger">Remover</button>
-        </div>
-        <div class="grid">
-          <label>Nome <input id="srv-name" placeholder="Meu servidor"></label>
-          <label>Endereço <input id="srv-addr" placeholder="mc.exemplo.com ou IP:porta"></label>
-        </div>
-        <button id="btn-srv-add">Salvar servidor</button>
-      </div>
-
-      <div class="card">
-        <h3>Mods</h3>
-        <p class="hint">Cria um perfil Fabric na versão mais recente com Fabric API, Sodium, Lithium, FerriteCore e Mod Menu.</p>
-        <button id="btn-mods-pack" class="primary">Instalar pacote de mods recomendado</button>
-        <p class="hint">Para outros mods, use a aba Mods e packs.</p>
-      </div>
-
-      <div class="card">
-        <h3>Pastas</h3>
-        <div class="row">
-          <button data-folder="minecraft">.minecraft</button>
-          <button data-folder="mods">mods</button>
-          <button data-folder="resourcepacks">resourcepacks</button>
-          <button data-folder="saves">saves</button>
-        </div>
-        <p class="hint">.minecraft abre a pasta oficial. mods, resourcepacks e saves abrem as pastas do perfil selecionado.</p>
-      </div>
-      <div class="card">
-        <h3>Minecraft Launcher oficial</h3>
-        <p id="official-status" class="hint">Verificando…</p>
-        <button id="btn-official">Abrir download oficial</button>
-      </div>
+    <section class="hero">
+      <h1>Gojo <span>Launcher</span></h1>
+      <p>Sua jornada no Minecraft começa aqui!</p>
     </section>
 
-    <!-- PERFIS -->
-    <section id="tab-profiles" class="tab java-only">
-      <div class="card">
-        <h2>Novo perfil</h2>
-        <div class="grid">
-          <label>Nome <input id="np-name" placeholder="Meu perfil"></label>
-          <label>Versão <select id="np-version"></select></label>
-          <label>Loader
-            <select id="np-loader">
-              <option value="vanilla">Vanilla</option>
-              <option value="fabric">Fabric</option>
-              <option value="quilt">Quilt</option>
-              <option value="forge">Forge</option>
-              <option value="neoforge">NeoForge</option>
+    <div class="content">
+      <!-- INÍCIO -->
+      <section id="tab-play" class="tab java-only active">
+        <div class="grid2">
+          <div class="card">
+            <h2>Jogar agora</h2>
+            <label>Perfil
+              <select id="play-profile"></select>
+            </label>
+            <div class="row">
+              <button id="btn-play" class="big-play">JOGAR</button>
+              <button id="btn-demo">Modo demo (grátis)</button>
+            </div>
+            <p class="hint">Na primeira vez, o Gojo baixa o Minecraft e o Java necessário automaticamente.</p>
+          </div>
+          <div class="card">
+            <h2>Atalhos</h2>
+            <div class="row">
+              <button data-folder="minecraft">.minecraft</button>
+              <button data-folder="mods">mods</button>
+              <button data-folder="resourcepacks">resourcepacks</button>
+              <button data-folder="saves">saves</button>
+            </div>
+            <p class="hint">.minecraft abre a pasta oficial. As outras abrem as pastas do perfil selecionado.</p>
+            <h3>Minecraft Launcher oficial</h3>
+            <p id="official-status" class="hint">Verificando…</p>
+            <button id="btn-official">Abrir download oficial</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Versões populares</h2>
+          <div id="top-versions" class="vgrid"></div>
+          <p class="hint">Clique numa versão para criar um perfil nela na aba Versões.</p>
+        </div>
+
+        <div class="card">
+          <h2>Servidores</h2>
+          <p class="hint">Entrar em servidores precisa da conta Microsoft que possui o Minecraft Java. O modo demo não entra em servidores.</p>
+          <label>Servidor salvo
+            <select id="srv-select"></select>
+          </label>
+          <div class="row">
+            <button id="btn-srv-join" class="primary">Entrar no servidor</button>
+            <button id="btn-srv-remove" class="danger">Remover</button>
+          </div>
+          <div class="grid">
+            <label>Nome <input id="srv-name" placeholder="Meu servidor"></label>
+            <label>Endereço <input id="srv-addr" placeholder="mc.exemplo.com ou IP:porta"></label>
+          </div>
+          <button id="btn-srv-add">Salvar servidor</button>
+        </div>
+
+        <div class="card">
+          <h2>Pacote de mods recomendado</h2>
+          <p class="hint">Cria um perfil Fabric na versão mais recente com Fabric API, Sodium, Lithium, FerriteCore e Mod Menu.</p>
+          <button id="btn-mods-pack" class="primary">Instalar pacote de mods</button>
+        </div>
+      </section>
+
+      <!-- VERSÕES -->
+      <section id="tab-profiles" class="tab java-only">
+        <div class="card">
+          <h2>Novo perfil</h2>
+          <div class="grid">
+            <label>Nome <input id="np-name" placeholder="Meu perfil"></label>
+            <label>Versão <select id="np-version"></select></label>
+            <label>Loader
+              <select id="np-loader">
+                <option value="vanilla">Vanilla</option>
+                <option value="fabric">Fabric</option>
+                <option value="quilt">Quilt</option>
+                <option value="forge">Forge</option>
+                <option value="neoforge">NeoForge</option>
+              </select>
+            </label>
+            <label>Versão do loader <select id="np-loader-ver"></select></label>
+          </div>
+          <button id="np-create" class="primary">Criar e instalar</button>
+        </div>
+        <div class="card">
+          <h2>Seus perfis</h2>
+          <div id="profile-list" class="list"></div>
+        </div>
+      </section>
+
+      <!-- MODS -->
+      <section id="tab-mods" class="tab java-only">
+        <div class="card">
+          <h2>Catálogo de mods (Fabric)</h2>
+          <p class="hint">Os mods são instalados no perfil escolhido em "Instalar no perfil", abaixo. Esse perfil precisa ser Fabric.</p>
+          <div id="catalog" class="list"></div>
+        </div>
+        <div class="card">
+          <h2>Buscar mods, packs, shaders e modpacks</h2>
+          <div class="grid">
+            <label>Tipo
+              <select id="md-type">
+                <option value="mod">Mods</option>
+                <option value="modpack">Modpacks</option>
+                <option value="resourcepack">Resource packs</option>
+                <option value="shader">Shaders</option>
+              </select>
+            </label>
+            <label>Instalar no perfil <select id="md-profile"></select></label>
+            <label>Busca <input id="md-query" placeholder="sodium, jei, optimization…"></label>
+          </div>
+          <button id="md-search" class="primary">Buscar no Modrinth</button>
+        </div>
+        <div id="md-results" class="list"></div>
+      </section>
+
+      <!-- CONFIGURAÇÕES -->
+      <section id="tab-settings" class="tab">
+        <div class="card java-only">
+          <h2>Conta</h2>
+          <div class="row">
+            <button id="btn-ms-login" class="primary">Entrar com Microsoft</button>
+            <button id="btn-ms-logout">Sair da Microsoft</button>
+          </div>
+          <p class="hint">Para jogar a versão completa, entre com a conta Microsoft que comprou o Minecraft Java.</p>
+        </div>
+
+        <div class="card java-only">
+          <h2>Memória (RAM)</h2>
+          <label>Máxima: <b id="ram-max-label"></b>
+            <input type="range" id="st-ram-max" step="256">
+          </label>
+          <label>Mínima: <b id="ram-min-label"></b>
+            <input type="range" id="st-ram-min" step="256">
+          </label>
+          <p class="hint" id="ram-hint"></p>
+        </div>
+
+        <div class="card java-only">
+          <h2>Java</h2>
+          <label>Versão preferida
+            <select id="st-java">
+              <option value="auto">Automática (recomendada)</option>
+              <option value="8">Java 8</option>
+              <option value="17">Java 17</option>
+              <option value="21">Java 21</option>
+              <option value="25">Java 25 (Minecraft 26.x)</option>
             </select>
           </label>
-          <label>Versão do loader
-            <select id="np-loader-ver"></select>
-          </label>
+          <div class="row">
+            <button id="java-detect">Detectar instalados</button>
+            <button data-java="8">Baixar Java 8</button>
+            <button data-java="17">Baixar Java 17</button>
+            <button data-java="21">Baixar Java 21</button>
+            <button data-java="25">Baixar Java 25</button>
+          </div>
+          <pre id="java-list" class="log small"></pre>
         </div>
-        <button id="np-create" class="primary">Criar e instalar</button>
-      </div>
-      <div class="card">
-        <h3>Seus perfis</h3>
-        <div id="profile-list" class="list"></div>
-      </div>
-    </section>
 
-    <!-- MODS -->
-    <section id="tab-mods" class="tab java-only">
-      <div class="card">
-        <h2>Catálogo de mods (Fabric)</h2>
-        <p class="hint">Os mods são instalados no perfil escolhido em "Instalar no perfil", logo abaixo. Esse perfil precisa ser Fabric.</p>
-        <div id="catalog" class="list"></div>
-      </div>
-
-      <div class="card">
-        <h2>Mods, resource packs, shaders e modpacks</h2>
-        <div class="grid">
-          <label>Tipo
-            <select id="md-type">
-              <option value="mod">Mods</option>
-              <option value="modpack">Modpacks</option>
-              <option value="resourcepack">Resource packs</option>
-              <option value="shader">Shaders</option>
-            </select>
-          </label>
-          <label>Instalar no perfil <select id="md-profile"></select></label>
-          <label>Busca <input id="md-query" placeholder="sodium, jei, optimization…"></label>
+        <div class="card" id="bedrock-card">
+          <h2>Bedrock</h2>
+          <p id="bedrock-status" class="hint">Verificando…</p>
+          <div class="row">
+            <button id="bd-install">Instalar (Microsoft Store)</button>
+            <button id="bd-launch" class="primary">Iniciar Bedrock</button>
+          </div>
+          <p class="hint">O Bedrock é instalado pela Microsoft Store e exige a licença da sua conta.</p>
         </div>
-        <button id="md-search" class="primary">Buscar no Modrinth</button>
-      </div>
-      <div id="md-results" class="list"></div>
-    </section>
 
-    <!-- CONFIGURAÇÕES -->
-    <section id="tab-settings" class="tab">
-      <div class="card java-only">
-        <h2>Conta</h2>
-        <div class="grid">
+        <p class="hint" id="data-dir"></p>
+      </section>
+
+      <!-- SOBRE -->
+      <section id="tab-about" class="tab">
+        <div class="card">
+          <h2>Sobre</h2>
+          <p>Gojo Launcher versão 0.6.0.</p>
+          <p class="hint">Launcher independente. Não é afiliado à Mojang nem à Microsoft. Minecraft é marca da Mojang Synergies e da Microsoft.</p>
         </div>
-        <div class="row">
-          <button id="btn-ms-login" class="primary">Entrar com Microsoft</button>
-          <button id="btn-ms-logout">Sair da Microsoft</button>
+      </section>
+
+      <!-- BEDROCK (tela principal quando a edição é Bedrock) -->
+      <section id="tab-bedrock" class="tab bedrock-only">
+        <div class="card">
+          <h2>Minecraft Bedrock</h2>
+          <p id="bd-main-status" class="hint">Verificando…</p>
+          <div class="row">
+            <button id="bd-main-install">Instalar (Microsoft Store)</button>
+            <button id="bd-main-launch" class="primary big-play">Iniciar Bedrock</button>
+          </div>
         </div>
-        <p class="hint">Para jogar a versão completa, entre com a conta Microsoft que comprou o Minecraft Java.</p>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <div>
+        <div id="status">Pronto.</div>
+        <progress id="bar" value="0" max="1" hidden></progress>
+        <pre id="log" class="log" hidden></pre>
       </div>
+      <span class="ver">Gojo Launcher v0.6.0</span>
+    </footer>
+  </div>
+</div>
 
-      <div class="card java-only">
-        <h2>Memória (RAM)</h2>
-        <label>Máxima: <b id="ram-max-label"></b>
-          <input type="range" id="st-ram-max" step="256">
-        </label>
-        <label>Mínima: <b id="ram-min-label"></b>
-          <input type="range" id="st-ram-min" step="256">
-        </label>
-        <p class="hint" id="ram-hint"></p>
-      </div>
-
-      <div class="card java-only">
-        <h2>Java</h2>
-        <label>Versão preferida
-          <select id="st-java">
-            <option value="auto">Automática (recomendada)</option>
-            <option value="8">Java 8</option>
-            <option value="17">Java 17</option>
-            <option value="21">Java 21</option>
-            <option value="25">Java 25 (Minecraft 26.x)</option>
-          </select>
-        </label>
-        <div class="row">
-          <button id="java-detect">Detectar instalados</button>
-          <button data-java="8">Baixar Java 8</button>
-          <button data-java="17">Baixar Java 17</button>
-          <button data-java="21">Baixar Java 21</button>
-          <button data-java="25">Baixar Java 25</button>
-        </div>
-        <pre id="java-list" class="log small"></pre>
-      </div>
-
-      <div class="card" id="bedrock-card">
-        <h2>Bedrock</h2>
-        <p id="bedrock-status" class="hint">Verificando…</p>
-        <div class="row">
-          <button id="bd-install">Instalar (Microsoft Store)</button>
-          <button id="bd-launch" class="primary">Iniciar Bedrock</button>
-        </div>
-        <p class="hint">O Bedrock é instalado pela Microsoft Store e exige a licença da sua conta.</p>
-      </div>
-
-      <p class="hint" id="data-dir"></p>
-    </section>
-
-    <!-- Bedrock (tela principal quando a edição é Bedrock) -->
-    <section id="tab-bedrock" class="tab bedrock-only">
-      <div class="card">
-        <h2>Minecraft Bedrock</h2>
-        <p id="bd-main-status" class="hint">Verificando…</p>
-        <div class="row">
-          <button id="bd-main-install">Instalar (Microsoft Store)</button>
-          <button id="bd-main-launch" class="primary big">Iniciar Bedrock</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div id="status">Pronto.</div>
-    <progress id="bar" value="0" max="1" hidden></progress>
-    <pre id="log" class="log" hidden></pre>
-  </footer>
-
-  <script src="app.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

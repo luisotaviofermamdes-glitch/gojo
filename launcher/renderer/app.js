@@ -346,6 +346,29 @@ $('#btn-srv-remove').addEventListener('click', (e) => run(e.target, async () => 
   setStatus('Servidor removido.');
 }));
 
+// ---------- versões populares e atalhos do menu ----------
+function renderTopVersions(list) {
+  const box = $('#top-versions');
+  box.innerHTML = '';
+  for (const v of list.slice(0, 5)) {
+    const b = document.createElement('button');
+    b.className = 'vcard';
+    b.innerHTML = `<span class="cube"></span><b>${esc(v)}</b><small>Release</small>`;
+    b.addEventListener('click', () => {
+      $('#np-version').value = v;
+      refreshLoaderVersions();
+      showTab('profiles');
+    });
+    box.appendChild(b);
+  }
+}
+
+// Itens do menu que abrem uma seção específica
+$$('[data-md]').forEach((b) => b.addEventListener('click', () => { $('#md-type').value = b.dataset.md; }));
+$$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
+  setTimeout(() => $('#' + b.dataset.scroll).scrollIntoView({ behavior: 'smooth' }), 60);
+}));
+
 // ---------- início ----------
 (async function init() {
   try {
@@ -362,6 +385,7 @@ $('#btn-srv-remove').addEventListener('click', (e) => run(e.target, async () => 
     const versions = await call('mc:versions').catch(() => []);
     $('#np-version').innerHTML = versions.map((v) => `<option>${esc(v)}</option>`).join('') || '<option value="">(sem internet)</option>';
     refreshLoaderVersions();
+    renderTopVersions(versions);
   } catch (e) {
     setStatus(e.message, true);
   }
