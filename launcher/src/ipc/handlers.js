@@ -54,10 +54,11 @@ function register(send) {
 
   // Perfis e versões
   handle('mc:versions', () => loaders.mcVersions());
+  handle('loader:versions', (mc, loader) => loaders.loaderVersions(String(mc), String(loader)));
   handle('profile:list', () => config.get().profiles);
-  handle('profile:create', async ({ name, mc, loader }) => {
+  handle('profile:create', async ({ name, mc, loader, version }) => {
     if (!name || !mc) throw new Error('Informe nome e versão.');
-    const info = await loaders.installLoader(loader, mc, send);
+    const info = await loaders.installLoader(loader, mc, send, version || null);
     const profile = game.makeProfile({ name, mc, loader, ...info });
     game.instanceDir(profile);
     const cfg = config.get();

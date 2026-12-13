@@ -70,10 +70,12 @@ async function installModpack(projectId, send) {
   const index = JSON.parse(zip.readAsText('modrinth.index.json'));
   const deps = index.dependencies;
   const mc = deps.minecraft;
-  const loader = deps['fabric-loader'] ? 'fabric' : deps.forge ? 'forge' : null;
-  if (!loader) throw new Error('Este modpack usa um loader ainda não suportado (Quilt/NeoForge).');
+  // loader e versão exatos que o modpack pede
+  const pinned = { fabric: deps['fabric-loader'], quilt: deps['quilt-loader'], forge: deps.forge, neoforge: deps.neoforge };
+  const loader = Object.keys(pinned).find((k) => pinned[k]) || null;
+  if (!loader) throw new Error('Este modpack usa um loader não suportado.');
 
-  const info = await loaders.installLoader(loader, mc, send);
+  const info = await loaders.installLoader(loader, mc, send, pinned[loader]);
   const profile = game.makeProfile({ name: index.name, mc, loader, ...info });
   const dir = game.instanceDir(profile);
 
