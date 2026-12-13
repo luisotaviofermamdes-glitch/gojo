@@ -75,8 +75,9 @@ async function installModpack(projectId, send) {
   const loader = Object.keys(pinned).find((k) => pinned[k]) || null;
   if (!loader) throw new Error('Este modpack usa um loader não suportado.');
 
+  const mcType = await loaders.mcVersionType(mc);
   const info = await loaders.installLoader(loader, mc, send, pinned[loader]);
-  const profile = game.makeProfile({ name: index.name, mc, loader, ...info });
+  const profile = game.makeProfile({ name: index.name, mc, mcType, loader, ...info });
   const dir = game.instanceDir(profile);
 
   let n = 0;
@@ -107,8 +108,9 @@ const RECOMMENDED = ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'modmenu
 
 async function installRecommended(mc, send) {
   send({ text: `Criando perfil Fabric ${mc}…` });
+  const mcType = await loaders.mcVersionType(mc);
   const info = await loaders.installLoader('fabric', mc, send);
-  const profile = game.makeProfile({ name: `Fabric ${mc} (recomendado)`, mc, loader: 'fabric', ...info });
+  const profile = game.makeProfile({ name: `Fabric ${mc} (recomendado)`, mc, mcType, loader: 'fabric', ...info });
   const dir = path.join(game.instanceDir(profile), 'mods');
   const cfg = config.get();
   config.set({ profiles: [...cfg.profiles, profile], lastProfile: profile.id });
