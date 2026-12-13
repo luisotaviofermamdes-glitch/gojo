@@ -263,6 +263,23 @@ $('#np-create').addEventListener('click', (e) => run(e.target, async () => {
   setStatus(`Perfil "${profile.name}" pronto.`);
 }));
 
+
+// ---------- instalação direta de cliente no Gojo ----------
+$('#btn-install-client').addEventListener('click', (e) => run(e.target, async () => {
+  const mc = $('#client-mc-version').value;
+  const loader = $('#client-loader').value;
+  const name = $('#client-profile-name').value.trim() || 'Meu Cliente Gojo';
+  if (!mc) throw new Error('Escolha uma versão do Minecraft.');
+  setStatus('A instalar o loader e preparar o Java necessário…');
+  const profile = await call('profile:create', { name, mc, loader });
+  await call('java:prepare', mc);
+  settings.lastProfile = profile.id;
+  await refreshProfiles();
+  $('#play-profile').value = profile.id;
+  setStatus('Cliente instalado! Java preparado. Na primeira abertura, o Gojo descarrega os ficheiros do Minecraft.');
+  showTab('play');
+}));
+
 // ---------- jogar ----------
 $('#btn-play').addEventListener('click', (e) => run(e.target, async () => {
   const id = $('#play-profile').value;
@@ -514,6 +531,7 @@ $('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
     refreshBedrock();
     const versions = await call('mc:versions').catch(() => []);
     $('#np-version').innerHTML = versions.map((v) => `<option>${esc(v)}</option>`).join('') || '<option value="">(sem internet)</option>';
+    $('#client-mc-version').innerHTML = $('#np-version').innerHTML;
     refreshLoaderVersions();
     renderTopVersions(versions);
   } catch (e) {
