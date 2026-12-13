@@ -60,6 +60,7 @@ function register(send) {
   // Java
   handle('java:list', () => javaMgr.detect());
   handle('java:install', (major) => javaMgr.install(Number(major), send));
+  handle('java:prepare', (mc) => javaMgr.resolve(String(mc), send));
 
   // Perfis e versões
   handle('mc:versions', () => loaders.mcVersions());
