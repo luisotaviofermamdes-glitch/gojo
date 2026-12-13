@@ -6,99 +6,123 @@ const javaMgr = require('../java');
 const { getJson, download, UA } = require('../downloads/http');
 
 const MANIFEST = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
+const FORGE_META = 'https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml';
+const NEOFORGE_META = 'https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml';
 
 async function mcVersions() {
   const m = await getJson(MANIFEST);
   return m.versions.filter((v) => v.type === 'release').map((v) => v.id);
 }
 
-// 3a. Fabric: baixa o perfil oficial do loader mais recente (estável)
-async function installFabric(mc, send = () => {}) {
-  send({ text: `Instalando Fabric para ${mc}…` });
-  const loaders = await getJson(`https://meta.fabricmc.net/v2/versions/loader/${mc}`);
-  const pick = loaders.find((l) => l.loader.stable) || loaders[0];
-  if (!pick) throw new Error(`Fabric não suporta o Minecraft ${mc}.`);
-  const lv = pick.loader.version;
-  const id = `fabric-loader-${lv}-${mc}`;
-  const profile = await getJson(`https://meta.fabricmc.net/v2/versions/loader/${mc}/${lv}/profile/json`);
+async function readXmlVersions(url) {
+  const res = await fetch(url, { headers: { 'User-Agent': UA } });
+  if (!res.ok) throw new Error(`Não consegui ler a lista de versões (HTTP ${res.status}).`);
+  return [...(await res.text()).matchAll(/<version>([^<]+)<\/version>/g)].map((m) => m[1]);
+}
+
+// Todas as versões de um loader para uma versão do Minecraft, da mais nova para a mais antiga
+async function loaderVersions(mc, loader) {
+  if (loader === 'fabric' || loader === 'quilt') {
+    const base = loader === 'fabric' ? 'https://meta.fabricmc.net/v2/versions/loader' : 'https://meta.quiltmc.org/v3/versions/loader';
+    const list = await getJson(`${base}/${mc}`);
+    // estáveis primeiro (o padrão é a primeira da lista)
+    const stable = list.filter((l) => l.loader.stable !== false).map((l) => l.loader.version);
+    const rest = list.filter((l) => l.loader.stable === false).map((l) => l.loader.version);
+    return [...stable, ...rest];
+  }
+  if (loader === 'forge') {
+    const pre = `${mc}-`;
+    return (await readXmlVersions(FORGE_META)).filter((v) => v.startsWith(pre)).map((v) => v.slice(pre.length)).reverse();
+  }
+  if (loader === 'neoforge') {
+    // 1.21.1 -> 21.1.x; 26.1.2 -> 26.1.2.x
+    const prefix = (mc.startsWith('1.') ? mc.slice(2) : mc) + '.';
+    return (await readXmlVersions(NEOFORGE_META)).filter((v) => v.startsWith(prefix) && !v.includes('-')).reverse();
+  }
+  return [];
+}
+
+// Fabric e Quilt: baixam o perfil oficial do loader (JSON) e o salvam como versão customizada
+async function installJsonLoader(loader, base, mc, lv) {
+  const id = `${loader}-loader-${lv}-${mc}`;
+  const profile = await getJson(`${base}/${mc}/${lv}/profile/json`);
   const dir = path.join(config.ROOT, 'versions', id);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, `${id}.json`), JSON.stringify(profile));
   return { loaderVersion: lv, customId: id };
 }
 
-// 3b. Forge: baixa o instalador oficial e roda --installClient
-async function installForge(mc, send = () => {}) {
-  send({ text: `Procurando Forge para ${mc}…` });
-  const promos = (await getJson('https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json')).promos;
-  const fv = promos[`${mc}-recommended`] || promos[`${mc}-latest`];
-  if (!fv) throw new Error(`Forge não disponível para o Minecraft ${mc}.`);
-  const jar = path.join(config.dirs.cache, `forge-${mc}-${fv}-installer.jar`);
-  const url = `https://maven.minecraftforge.net/net/minecraftforge/forge/${mc}-${fv}/forge-${mc}-${fv}-installer.jar`;
-  send({ text: `Baixando Forge ${fv}…` });
+async function installFabric(mc, send = () => {}, version = null) {
+  send({ text: `Instalando Fabric para ${mc}…` });
+  const lv = version || (await loaderVersions(mc, 'fabric'))[0];
+  if (!lv) throw new Error(`Fabric não suporta o Minecraft ${mc}.`);
+  return installJsonLoader('fabric', 'https://meta.fabricmc.net/v2/versions/loader', mc, lv);
+}
+
+async function installQuilt(mc, send = () => {}, version = null) {
+  send({ text: `Instalando Quilt para ${mc}…` });
+  const lv = version || (await loaderVersions(mc, 'quilt'))[0];
+  if (!lv) throw new Error(`Quilt não suporta o Minecraft ${mc}.`);
+  return installJsonLoader('quilt', 'https://meta.quiltmc.org/v3/versions/loader', mc, lv);
+}
+
+// Forge e NeoForge: baixam o instalador oficial e rodam --installClient
+async function runInstaller(url, jar, mc, send, matchFn) {
+  send({ text: 'Baixando instalador…' });
   await download(url, jar);
 
   const profiles = path.join(config.ROOT, 'launcher_profiles.json');
   if (!fs.existsSync(profiles)) fs.writeFileSync(profiles, JSON.stringify({ profiles: {} }));
 
   const java = await javaMgr.resolve(mc, send);
-  send({ text: 'Executando instalador do Forge (pode demorar)…' });
+  send({ text: 'Executando instalador (pode demorar)…' });
   await new Promise((resolve, reject) => {
     const p = spawn(java.path, ['-jar', jar, '--installClient', config.ROOT], { cwd: config.ROOT });
     p.stdout.on('data', (d) => send({ log: d.toString() }));
     p.stderr.on('data', (d) => send({ log: d.toString() }));
     p.on('error', reject);
-    p.on('close', (c) => (c === 0 ? resolve() : reject(new Error(`Instalador do Forge falhou (código ${c}).`))));
+    p.on('close', (c) => (c === 0 ? resolve() : reject(new Error(`Instalador falhou (código ${c}).`))));
   });
 
-  const vdir = path.join(config.ROOT, 'versions');
-  const customId = fs.readdirSync(vdir).find((d) => d.includes('forge') && d.includes(mc) && d.includes(fv));
-  if (!customId) throw new Error('Forge instalado, mas a versão não foi encontrada.');
+  const found = fs.readdirSync(path.join(config.ROOT, 'versions')).find(matchFn);
+  if (!found) throw new Error('Loader instalado, mas a versão não foi encontrada.');
+  return found;
+}
+
+async function installForge(mc, send = () => {}, version = null) {
+  send({ text: `Procurando Forge para ${mc}…` });
+  const fv = version || (await loaderVersions(mc, 'forge'))[0];
+  if (!fv) throw new Error(`Forge não disponível para o Minecraft ${mc}.`);
+  const full = `${mc}-${fv}`;
+  const customId = await runInstaller(
+    `https://maven.minecraftforge.net/net/minecraftforge/forge/${full}/forge-${full}-installer.jar`,
+    path.join(config.dirs.cache, `forge-${full}-installer.jar`),
+    mc, send,
+    (d) => d.includes('forge') && d.includes(fv),
+  );
   return { loaderVersion: fv, customId };
 }
 
-// NeoForge: a versão começa com o número do Minecraft (1.21.1 -> 21.1.x; 26.1.2 -> 26.1.2.x)
-const NEOFORGE_META = 'https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml';
-
-async function installNeoForge(mc, send = () => {}) {
+async function installNeoForge(mc, send = () => {}, version = null) {
   send({ text: `Procurando NeoForge para ${mc}…` });
-  const prefix = (mc.startsWith('1.') ? mc.slice(2) : mc) + '.';
-  const res = await fetch(NEOFORGE_META, { headers: { 'User-Agent': UA } });
-  if (!res.ok) throw new Error(`Não consegui ler a lista do NeoForge (HTTP ${res.status}).`);
-  const all = [...(await res.text()).matchAll(/<version>([^<]+)<\/version>/g)].map((m) => m[1]);
-  // só versões estáveis (sem -beta); a lista vem em ordem crescente, então a última é a mais nova
-  const match = all.filter((v) => v.startsWith(prefix) && !v.includes('-'));
-  const v = match[match.length - 1];
+  const v = version || (await loaderVersions(mc, 'neoforge'))[0];
   if (!v) throw new Error(`NeoForge não disponível para o Minecraft ${mc}.`);
-
-  const jar = path.join(config.dirs.cache, `neoforge-${v}-installer.jar`);
-  send({ text: `Baixando NeoForge ${v}…` });
-  await download(`https://maven.neoforged.net/releases/net/neoforged/neoforge/${v}/neoforge-${v}-installer.jar`, jar);
-
-  const profiles = path.join(config.ROOT, 'launcher_profiles.json');
-  if (!fs.existsSync(profiles)) fs.writeFileSync(profiles, JSON.stringify({ profiles: {} }));
-
-  const java = await javaMgr.resolve(mc, send);
-  send({ text: 'Executando instalador do NeoForge (pode demorar)…' });
-  await new Promise((resolve, reject) => {
-    const p = spawn(java.path, ['-jar', jar, '--installClient', config.ROOT], { cwd: config.ROOT });
-    p.stdout.on('data', (d) => send({ log: d.toString() }));
-    p.stderr.on('data', (d) => send({ log: d.toString() }));
-    p.on('error', reject);
-    p.on('close', (c) => (c === 0 ? resolve() : reject(new Error(`Instalador do NeoForge falhou (código ${c}).`))));
-  });
-
-  const vdir = path.join(config.ROOT, 'versions');
-  const customId = fs.readdirSync(vdir).find((d) => d.includes('neoforge') && d.includes(v));
-  if (!customId) throw new Error('NeoForge instalado, mas a versão não foi encontrada.');
+  const customId = await runInstaller(
+    `https://maven.neoforged.net/releases/net/neoforged/neoforge/${v}/neoforge-${v}-installer.jar`,
+    path.join(config.dirs.cache, `neoforge-${v}-installer.jar`),
+    mc, send,
+    (d) => d.includes('neoforge') && d.includes(v),
+  );
   return { loaderVersion: v, customId };
 }
 
-async function installLoader(loader, mc, send) {
-  if (loader === 'fabric') return installFabric(mc, send);
-  if (loader === 'forge') return installForge(mc, send);
-  if (loader === 'neoforge') return installNeoForge(mc, send);
+// version: versão específica do loader; sem ela, usa a mais nova
+async function installLoader(loader, mc, send, version = null) {
+  if (loader === 'fabric') return installFabric(mc, send, version);
+  if (loader === 'quilt') return installQuilt(mc, send, version);
+  if (loader === 'forge') return installForge(mc, send, version);
+  if (loader === 'neoforge') return installNeoForge(mc, send, version);
   return { loaderVersion: null, customId: null };
 }
 
-module.exports = { mcVersions, installLoader };
+module.exports = { mcVersions, loaderVersions, installLoader };

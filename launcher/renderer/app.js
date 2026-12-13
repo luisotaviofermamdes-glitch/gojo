@@ -119,11 +119,36 @@ async function refreshProfiles() {
   }
 }
 
+// lista todas as versões do loader para a versão do Minecraft escolhida (a primeira é a mais nova)
+async function refreshLoaderVersions() {
+  const sel = $('#np-loader-ver');
+  const loader = $('#np-loader').value;
+  const mc = $('#np-version').value;
+  if (loader === 'vanilla' || !mc) {
+    sel.innerHTML = '<option value="">(não se aplica)</option>';
+    return;
+  }
+  sel.innerHTML = '<option value="">Carregando…</option>';
+  try {
+    const list = await call('loader:versions', mc, loader);
+    sel.innerHTML = list.length
+      ? list.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('')
+      : '<option value="">(nenhuma versão para esta combinação)</option>';
+  } catch (e) {
+    sel.innerHTML = '<option value="">(erro ao carregar)</option>';
+    setStatus(e.message, true);
+  }
+}
+$('#np-loader').addEventListener('change', refreshLoaderVersions);
+$('#np-version').addEventListener('change', refreshLoaderVersions);
+
 $('#np-create').addEventListener('click', (e) => run(e.target, async () => {
+  const version = $('#np-loader-ver').value || null;
   const profile = await call('profile:create', {
     name: $('#np-name').value.trim() || 'Meu perfil',
     mc: $('#np-version').value,
     loader: $('#np-loader').value,
+    version,
   });
   settings.lastProfile = profile.id;
   await refreshProfiles();
@@ -336,6 +361,7 @@ $('#btn-srv-remove').addEventListener('click', (e) => run(e.target, async () => 
     refreshBedrock();
     const versions = await call('mc:versions').catch(() => []);
     $('#np-version').innerHTML = versions.map((v) => `<option>${esc(v)}</option>`).join('') || '<option value="">(sem internet)</option>';
+    refreshLoaderVersions();
   } catch (e) {
     setStatus(e.message, true);
   }
