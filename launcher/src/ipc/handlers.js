@@ -68,8 +68,9 @@ function register(send) {
   handle('profile:list', () => config.get().profiles);
   handle('profile:create', async ({ name, mc, loader, version }) => {
     if (!name || !mc) throw new Error('Informe nome e versão.');
+    const mcType = await loaders.mcVersionType(mc);
     const info = await loaders.installLoader(loader, mc, send, version || null);
-    const profile = game.makeProfile({ name, mc, loader, ...info });
+    const profile = game.makeProfile({ name, mc, mcType, loader, ...info });
     game.instanceDir(profile);
     const cfg = config.get();
     config.set({ profiles: [...cfg.profiles, profile], lastProfile: profile.id });
