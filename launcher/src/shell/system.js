@@ -61,4 +61,23 @@ async function bedrockStatus() {
 function bedrockInstall() { return shell.openExternal(`ms-windows-store://pdp/?productid=${BEDROCK_PRODUCT}`); }
 function bedrockLaunch() { return shell.openExternal('minecraft:'); }
 
-module.exports = { openFolder, officialLauncher, openOfficialDownload, bedrockStatus, bedrockInstall, bedrockLaunch };
+const CLIENT_DOWNLOADS = Object.freeze({
+  lunar: 'https://www.lunarclient.com/download',
+  badlion: 'https://www.badlion.net/minecraft-client',
+  dawn: 'https://dawn.gg/',
+  laby: 'https://laby.net/client',
+  norisk: 'https://norisk.gg/',
+  arctic: 'https://arcticlauncher.com/',
+  prism: 'https://prismlauncher.org/download/',
+  modrinth: 'https://modrinth.com/app',
+  atlauncher: 'https://atlauncher.com/downloads',
+  gdlauncher: 'https://gdlauncher.com/',
+});
+
+function openClientDownload(id) {
+  const url = CLIENT_DOWNLOADS[String(id || '')];
+  if (!url) throw new Error('Cliente não reconhecido.');
+  return shell.openExternal(url);
+}
+
+module.exports = { openFolder, officialLauncher, openOfficialDownload, openClientDownload, bedrockStatus, bedrockInstall, bedrockLaunch };
