@@ -158,7 +158,14 @@ $('#np-create').addEventListener('click', (e) => run(e.target, async () => {
 // ---------- jogar ----------
 $('#btn-play').addEventListener('click', (e) => run(e.target, async () => {
   const id = $('#play-profile').value;
-  if (!id) throw new Error('Crie um perfil na aba Perfis.');
+  if (!id) throw new Error('Crie um perfil na aba Versões.');
+  // Sem conta conectada, abre o login da Microsoft antes de jogar
+  const st = await call('auth:status');
+  if (!st.microsoft) {
+    setStatus('Entre com a sua conta Microsoft para jogar…');
+    await call('auth:login');
+    await refreshAccount();
+  }
   await call('game:play', id, 'account');
 }));
 $('#btn-demo').addEventListener('click', (e) => run(e.target, async () => {
