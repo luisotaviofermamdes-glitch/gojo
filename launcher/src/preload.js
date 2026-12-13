@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 const CHANNELS = new Set([
   'settings:get', 'settings:set',
-  'auth:status', 'auth:login', 'auth:logout', 'auth:login-elyby', 'auth:select', 'auth:remove',
+  'auth:status', 'auth:login', 'auth:logout', 'auth:login-elyby', 'auth:select', 'auth:remove', 'auth:create-local',
   'java:list', 'java:install',
   'mc:versions', 'profile:list', 'profile:create', 'profile:delete',
   'game:play',
