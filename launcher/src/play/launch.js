@@ -113,7 +113,7 @@ async function play(profile, send, mode = 'account', attempt = 1, server = null)
     authorization,
     root: config.ROOT,
     javaPath: java.path,
-    version: { number: profile.mc, type: 'release', ...(profile.customId ? { custom: profile.customId } : {}) },
+    version: { number: profile.mc, type: profile.mcType || 'release', ...(profile.customId ? { custom: profile.customId } : {}) },
     memory: { max: `${ramMax}M`, min: `${ramMin}M` },
     customArgs: [...JVM_ARGS, ...accountJvmArgs],
     customLaunchArgs: serverArgs(profile.mc, server),
@@ -135,9 +135,9 @@ function serverArgs(mc, server) {
   return ['--server', host, '--port', port];
 }
 
-function makeProfile({ name, mc, loader, loaderVersion, customId }) {
+function makeProfile({ name, mc, mcType = 'release', loader, loaderVersion, customId }) {
   const id = slug(name) + '-' + Date.now().toString(36);
-  return { id, name, mc, loader, loaderVersion: loaderVersion || null, customId: customId || null, servers: [] };
+  return { id, name, mc, mcType, loader, loaderVersion: loaderVersion || null, customId: customId || null, servers: [] };
 }
 
 module.exports = { play, instanceDir, makeProfile, clearVerified };
