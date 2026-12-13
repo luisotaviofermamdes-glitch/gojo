@@ -73,8 +73,17 @@ $('#ed-bedrock').addEventListener('click', () => setEdition('bedrock'));
 async function refreshAccount() {
   const st = await call('auth:status');
   const el = $('#account');
-  el.innerHTML = st.microsoft ? 'Microsoft · <b>conectado</b>' : 'Não conectado';
+  el.innerHTML = st.microsoft ? 'Microsoft · <b>conectado</b>' : st.offline ? `Perfil local · <b>${esc(st.username)}</b>` : 'Não conectado';
 }
+
+$('#btn-offline-use').addEventListener('click', (e) => run(e.target, async () => {
+  const username = $('#offline-name').value.trim();
+  await call('settings:set', { accountMode: 'offline', offlineUsername: username });
+  settings.accountMode = 'offline';
+  settings.offlineUsername = username;
+  await refreshAccount();
+  setStatus(`Perfil local "${username}" selecionado. Não é necessária conta Microsoft.`);
+}));
 
 $('#btn-ms-login').addEventListener('click', (e) => run(e.target, async () => {
   setStatus('Abrindo login da Microsoft…');
@@ -159,14 +168,17 @@ $('#np-create').addEventListener('click', (e) => run(e.target, async () => {
 $('#btn-play').addEventListener('click', (e) => run(e.target, async () => {
   const id = $('#play-profile').value;
   if (!id) throw new Error('Crie um perfil na aba Versões.');
-  // Sem conta conectada, abre o login da Microsoft antes de jogar
   const st = await call('auth:status');
-  if (!st.microsoft) {
-    setStatus('Entre com a sua conta Microsoft para jogar…');
-    await call('auth:login');
-    await refreshAccount();
+  if (st.offline) {
+    await call('game:play', id, 'offline');
+  } else {
+    if (!st.microsoft) {
+      setStatus('Entre com a sua conta Microsoft ou selecione um Perfil Local…');
+      await call('auth:login');
+      await refreshAccount();
+    }
+    await call('game:play', id, 'account');
   }
-  await call('game:play', id, 'account');
 }));
 $('#btn-demo').addEventListener('click', (e) => run(e.target, async () => {
   const id = $('#play-profile').value;
@@ -331,7 +343,8 @@ $('#btn-srv-join').addEventListener('click', (e) => run(e.target, async () => {
   const s = p && (p.servers || [])[Number($('#srv-select').value)];
   if (!s) throw new Error('Salve um servidor primeiro.');
   setStatus(`Entrando em ${s.name}…`);
-  await call('game:play', p.id, 'account', s.address);
+  const st = await call('auth:status');
+  await call('game:play', p.id, st.offline ? 'offline' : 'account', s.address);
 }));
 
 $('#btn-srv-add').addEventListener('click', (e) => run(e.target, async () => {
@@ -384,6 +397,7 @@ $$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
     $('#data-dir').textContent = `Configurações e dados em: ${settings.dataDir}`;
     bindRam();
     applyEdition(settings.edition);
+    $('#offline-name').value = settings.offlineUsername || 'GojoPlayer';
     await refreshAccount();
     await refreshProfiles();
     renderCatalog();
