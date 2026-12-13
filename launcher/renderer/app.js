@@ -136,16 +136,6 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAccountMenu(); });
 
 
-$('#btn-offline-use').addEventListener('click', (e) => run(e.target, async () => {
-  const username = $('#offline-name').value.trim();
-  await call('settings:set', { accountMode: 'offline', offlineUsername: username });
-  settings.accountMode = 'offline';
-  settings.offlineUsername = username;
-  await call('auth:select', 'offline');
-  await refreshAccount();
-  setStatus(`Perfil local "${username}" selecionado. Não é necessária conta Microsoft.`);
-}));
-
 $('#btn-ms-login').addEventListener('click', (e) => run(e.target, async () => {
   setStatus('Abrindo login da Microsoft…');
   const r = await call('auth:login');
@@ -466,7 +456,6 @@ $$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
     $('#data-dir').textContent = `Configurações e dados em: ${settings.dataDir}`;
     bindRam();
     applyEdition(settings.edition);
-    $('#offline-name').value = settings.offlineUsername || 'GojoPlayer';
     await refreshAccount();
     await refreshProfiles();
     renderCatalog();
