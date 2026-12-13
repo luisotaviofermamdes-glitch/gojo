@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { Client } = require('minecraft-launcher-core');
 const config = require('../settings/config');
 const auth = require('../microsoft/auth');
@@ -43,8 +44,12 @@ async function play(profile, send, mode = 'account', attempt = 1, server = null)
   mark('autenticação');
   const java = await javaMgr.resolve(profile.mc, send);
   mark('java pronto');
-  const ramMax = Math.max(cfg.ramMax, 512);
-  const ramMin = Math.min(cfg.ramMin, ramMax);
+  // Reserva pelo menos metade da RAM física para o Windows, o launcher e outros processos.
+  // Evita que a configuração antiga de 4 GB esgote a memória em portáteis com 4 GB.
+  const physicalRamMb = Math.floor(os.totalmem() / 1024 / 1024);
+  const safeRamMax = Math.max(512, Math.floor(physicalRamMb * 0.5));
+  const ramMax = Math.max(512, Math.min(Number(cfg.ramMax) || 2048, safeRamMax));
+  const ramMin = Math.min(Math.max(512, Number(cfg.ramMin) || 512), ramMax);
 
   const fast = attempt === 1 && isVerified(profile);
   send({ text: fast ? 'Abrindo (arquivos já verificados)…' : 'Verificando e preparando arquivos…' });
