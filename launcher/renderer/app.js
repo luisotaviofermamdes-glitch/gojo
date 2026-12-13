@@ -168,17 +168,9 @@ $('#np-create').addEventListener('click', (e) => run(e.target, async () => {
 $('#btn-play').addEventListener('click', (e) => run(e.target, async () => {
   const id = $('#play-profile').value;
   if (!id) throw new Error('Crie um perfil na aba Versões.');
-  const st = await call('auth:status');
-  if (st.offline) {
-    await call('game:play', id, 'offline');
-  } else {
-    if (!st.microsoft) {
-      setStatus('Entre com a sua conta Microsoft ou selecione um Perfil Local…');
-      await call('auth:login');
-      await refreshAccount();
-    }
-    await call('game:play', id, 'account');
-  }
+  // O botão JOGAR nunca inicia o login Microsoft automaticamente.
+  // Usa sempre o Perfil Local configurado pelo utilizador.
+  await call('game:play', id, 'offline');
 }));
 
 // ---------- pastas ----------
@@ -338,8 +330,8 @@ $('#btn-srv-join').addEventListener('click', (e) => run(e.target, async () => {
   const s = p && (p.servers || [])[Number($('#srv-select').value)];
   if (!s) throw new Error('Salve um servidor primeiro.');
   setStatus(`Entrando em ${s.name}…`);
-  const st = await call('auth:status');
-  await call('game:play', p.id, st.offline ? 'offline' : 'account', s.address);
+  // A entrada em servidores também usa o Perfil Local, sem login automático.
+  await call('game:play', p.id, 'offline', s.address);
 }));
 
 $('#btn-srv-add').addEventListener('click', (e) => run(e.target, async () => {
