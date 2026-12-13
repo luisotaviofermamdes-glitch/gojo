@@ -10,7 +10,7 @@ const dec = (s) => s.startsWith('enc:') ? safeStorage.decryptString(Buffer.from(
 function listAccounts() {
   const c=config.get(); return [{id:'offline',type:'offline',name:c.offlineUsername||'GojoPlayer'},...(c.accounts||[])];
 }
-function activeAccount() { const c=config.get(); return listAccounts().find(a=>a.id===c.activeAccountId)||listAccounts()[0]; }
+function activeAccount() { const c=config.get(); const all=listAccounts(); return all.find(a=>a.id===c.activeAccountId)||all.find(a=>a.type===c.accountMode)||all[0]; }
 function selectAccount(id) {
   const a=listAccounts().find(x=>x.id===id); if(!a) throw new Error('Conta não encontrada.');
   config.set({activeAccountId:id,accountMode:a.type}); return {id:a.id,type:a.type,name:a.name};
