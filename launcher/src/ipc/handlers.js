@@ -145,6 +145,7 @@ function register(send) {
   handle('folder:open', (kind, profileId) => system.openFolder(kind, profileId));
   handle('launcher:check', () => system.officialLauncher());
   handle('launcher:download', () => system.openOfficialDownload());
+  handle('clients:open', (id) => system.openClientDownload(id));
 
   // Bedrock
   handle('bedrock:status', () => system.bedrockStatus());
