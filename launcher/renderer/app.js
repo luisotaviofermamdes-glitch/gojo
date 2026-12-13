@@ -70,23 +70,71 @@ $('#ed-java').addEventListener('click', () => setEdition('java'));
 $('#ed-bedrock').addEventListener('click', () => setEdition('bedrock'));
 
 // ---------- conta ----------
+function accountTypeLabel(type) {
+  return type === 'offline' ? 'Offline account' : type === 'microsoft' ? 'Microsoft account' : type === 'elyby' ? 'Ely.by account' : type;
+}
+function closeAccountMenu() {
+  const menu = $('#account-menu');
+  menu.hidden = true;
+  $('#account').setAttribute('aria-expanded', 'false');
+}
 async function refreshAccount() {
   const st = await call('auth:status');
-  const el = $('#account');
-  el.innerHTML = st.active ? `${esc(st.active.type.toUpperCase())} · <b>${esc(st.active.name)}</b>` : 'Não conectado';
-  const list = $('#account-list');
-  if (list) {
-    list.innerHTML = '';
-    for (const a of st.accounts || []) {
-      const row = document.createElement('div'); row.className = 'item';
-      row.innerHTML = `<div class="info"><b>${esc(a.name)}</b><span>${esc(a.type)}</span></div><button data-select>Usar</button>${a.id !== 'offline' ? '<button data-remove class="danger">Remover</button>' : ''}`;
-      $('[data-select]', row).addEventListener('click', () => run(null, async () => { await call('auth:select', a.id); await refreshAccount(); setStatus('Conta selecionada: '+a.name); }));
-      const rm = $('[data-remove]', row);
-      if (rm) rm.addEventListener('click', () => run(rm, async () => { await call('auth:remove', a.id); await refreshAccount(); setStatus('Conta removida.'); }));
-      list.appendChild(row);
-    }
+  const active = st.active || { id: 'offline', type: 'offline', name: st.username || 'GojoPlayer' };
+  const trigger = $('#account');
+  $('#account-label').textContent = active.name || 'Conta';
+  $('.account-avatar', trigger).textContent = String(active.name || 'G').slice(0, 1).toUpperCase();
+  const menu = $('#account-menu');
+  menu.innerHTML = '';
+  const current = document.createElement('div');
+  current.className = 'account-current';
+  current.innerHTML = `<span class="account-row-avatar">${esc(String(active.name || 'G').slice(0,1))}</span><div class="account-row-info"><b>${esc(active.name)}</b><span>${esc(accountTypeLabel(active.type))}</span></div>`;
+  if (active.type !== 'offline') {
+    const exit = document.createElement('button');
+    exit.className = 'account-exit'; exit.title = active.type === 'microsoft' ? 'Terminar sessão' : 'Remover conta';
+    exit.textContent = '⇥';
+    exit.addEventListener('click', () => run(exit, async () => {
+      if (active.type === 'microsoft') await call('auth:logout');
+      else await call('auth:remove', active.id);
+      await refreshAccount(); closeAccountMenu(); setStatus('Sessão terminada.');
+    }));
+    current.appendChild(exit);
   }
+  menu.appendChild(current);
+  const others = (st.accounts || []).filter(a => a.id !== active.id);
+  if (others.length) {
+    const heading = document.createElement('div');
+    heading.className = 'account-menu-heading'; heading.textContent = 'Outras contas';
+    menu.appendChild(heading);
+  }
+  for (const a of others) {
+    const row = document.createElement('div'); row.className = 'account-other';
+    row.innerHTML = `<span class="account-row-avatar">${esc(String(a.name || 'G').slice(0,1))}</span><div class="account-row-info"><b>${esc(a.name)}</b><span>${esc(accountTypeLabel(a.type))}</span></div><button class="account-switch" title="Mudar para esta conta">⇄</button>`;
+    $('.account-switch', row).addEventListener('click', () => run($('.account-switch', row), async () => {
+      await call('auth:select', a.id); await refreshAccount(); closeAccountMenu();
+      setStatus('Conta selecionada: ' + a.name);
+    }));
+    menu.appendChild(row);
+  }
+  const add = document.createElement('button');
+  add.className = 'account-add'; add.innerHTML = '<span>＋</span>Adicionar conta';
+  add.addEventListener('click', () => {
+    closeAccountMenu(); showTab('settings');
+    $('#account-settings').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  menu.appendChild(add);
 }
+$('#account').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const menu = $('#account-menu');
+  menu.hidden = !menu.hidden;
+  $('#account').setAttribute('aria-expanded', String(!menu.hidden));
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.account-wrap')) closeAccountMenu();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAccountMenu(); });
+
 
 $('#btn-offline-use').addEventListener('click', (e) => run(e.target, async () => {
   const username = $('#offline-name').value.trim();
