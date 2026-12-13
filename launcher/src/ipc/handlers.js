@@ -52,6 +52,9 @@ function register(send) {
   handle('auth:status', () => auth.status());
   handle('auth:login', () => auth.loginMicrosoft());
   handle('auth:logout', () => auth.logoutMicrosoft());
+  handle('auth:login-elyby', (username, password, code) => auth.loginElyby(username, password, code));
+  handle('auth:select', (id) => auth.selectAccount(id));
+  handle('auth:remove', (id) => auth.removeAccount(id));
 
   // Java
   handle('java:list', () => javaMgr.detect());
@@ -83,7 +86,7 @@ function register(send) {
     if (!profile) throw new Error('Perfil não encontrado.');
     config.set({ lastProfile: id });
     const addr = server ? cleanAddress(server) : null;
-    const launchMode = mode === 'offline' ? 'offline' : 'microsoft';
+    const launchMode = mode === 'offline' || mode === 'microsoft' ? mode : 'account';
     await game.play(profile, send, launchMode, 1, addr);
     return true;
   });
