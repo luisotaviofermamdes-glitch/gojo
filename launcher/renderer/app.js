@@ -209,6 +209,7 @@ async function refreshProfiles() {
   profiles = await call('profile:list');
   fillProfileSelect($('#play-profile'));
   fillProfileSelect($('#md-profile'));
+  fillProfileSelect($('#hub-profile'));
   fillProfileSelect($('#upload-mod-profile'));
   fillServers();
   const list = $('#profile-list');
@@ -266,10 +267,6 @@ $('#np-version-type').addEventListener('change', async () => {
   await fillMinecraftVersions($('#np-version'), $('#np-version-type').value);
   await refreshLoaderVersions();
 });
-$('#client-version-type').addEventListener('change', async () => {
-  await fillMinecraftVersions($('#client-mc-version'), $('#client-version-type').value);
-});
-
 $('#np-create').addEventListener('click', (e) => run(e.target, async () => {
   const version = $('#np-loader-ver').value || null;
   const profile = await call('profile:create', {
@@ -283,23 +280,6 @@ $('#np-create').addEventListener('click', (e) => run(e.target, async () => {
   setStatus(`Perfil "${profile.name}" pronto.`);
 }));
 
-
-// ---------- instalação direta de cliente no Gojo ----------
-$('#btn-install-client').addEventListener('click', (e) => run(e.target, async () => {
-  const mc = $('#client-mc-version').value;
-  const loader = $('#client-loader').value;
-  const name = $('#client-profile-name').value.trim() || 'Meu Cliente Gojo';
-  if (!mc) throw new Error('Escolha uma versão do Minecraft.');
-  setStatus('A instalar o loader e preparar o Java necessário…');
-  // Prepara o Java antes de criar o perfil; se o download falhar, não deixa um perfil incompleto.
-  await call('java:prepare', mc);
-  const profile = await call('profile:create', { name, mc, loader });
-  settings.lastProfile = profile.id;
-  await refreshProfiles();
-  $('#play-profile').value = profile.id;
-  setStatus('Cliente instalado! Java preparado. Na primeira abertura, o Gojo descarrega os ficheiros do Minecraft.');
-  showTab('play');
-}));
 
 // ---------- jogar ----------
 $('#btn-play').addEventListener('click', (e) => run(e.target, async () => {
@@ -360,6 +340,40 @@ $('#md-search').addEventListener('click', (e) => run(e.target, async () => {
     box.appendChild(row);
   }
   setStatus(`${hits.length} resultado(s).`);
+}));
+
+// ---------- biblioteca global de mods (Modrinth) ----------
+async function searchModLibrary(query) {
+  const profile = profiles.find((p) => p.id === $('#hub-profile').value);
+  if (!profile) throw new Error('Cria ou seleciona um perfil primeiro.');
+  const box = $('#hub-results');
+  box.innerHTML = '<p class="hint">A pesquisar mods compatíveis…</p>';
+  const hits = await call('modrinth:search', {
+    query: String(query ?? $('#hub-query').value).trim(),
+    type: 'mod',
+    mc: profile.mc,
+    loader: profile.loader,
+  });
+  box.innerHTML = hits.length ? '' : '<p class="hint">Nenhum mod encontrado para este perfil e versão.</p>';
+  for (const mod of hits) {
+    const row = document.createElement('div');
+    row.className = 'card item';
+    row.innerHTML = `<img alt="" src="${esc(mod.icon || '')}"><div class="info"><b>${esc(mod.title)}</b><span>${esc(mod.description)} · por ${esc(mod.author || 'autor desconhecido')} · ${Number(mod.downloads || 0).toLocaleString('pt-PT')} downloads</span></div><button class="primary">Instalar</button>`;
+    $('button', row).addEventListener('click', (ev) => run(ev.target, async () => {
+      await call('modrinth:install', { projectId: mod.id, type: 'mod', profileId: profile.id });
+      setStatus('Mod instalado: ' + mod.title);
+    }));
+    box.appendChild(row);
+  }
+  setStatus(`${hits.length} mods encontrados no Modrinth.`);
+}
+$('#hub-search').addEventListener('click', (e) => run(e.target, () => searchModLibrary()));
+$('#hub-query').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') run($('#hub-search'), () => searchModLibrary());
+});
+$('[data-hub-query]').forEach((b) => b.addEventListener('click', () => {
+  $('#hub-query').value = b.dataset.hubQuery;
+  run(b, () => searchModLibrary(b.dataset.hubQuery));
 }));
 
 // ---------- configurações: RAM / Java ----------
@@ -526,10 +540,6 @@ function renderTopVersions(list) {
 
 // Itens do menu que abrem uma seção específica
 $$('[data-md]').forEach((b) => b.addEventListener('click', () => { $('#md-type').value = b.dataset.md; }));
-$$('[data-client]').forEach((b) => b.addEventListener('click', () => run(b, async () => {
-  await call('clients:open', b.dataset.client);
-  setStatus('A abrir a página oficial de download…');
-})));
 
 $$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
   setTimeout(() => $('#' + b.dataset.scroll).scrollIntoView({ behavior: 'smooth' }), 60);
