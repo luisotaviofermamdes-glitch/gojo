@@ -54,6 +54,7 @@ function register(send) {
   handle('auth:logout', () => auth.logoutMicrosoft());
   handle('auth:login-elyby', (username, password, code) => auth.loginElyby(username, password, code));
   handle('auth:select', (id) => auth.selectAccount(id));
+  handle('auth:create-local', (username) => auth.createOfflineAccount(username));
   handle('auth:remove', (id) => auth.removeAccount(id));
 
   // Java
