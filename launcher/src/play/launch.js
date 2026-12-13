@@ -42,7 +42,7 @@ async function play(profile, send, mode = 'account', attempt = 1, server = null)
   const demo = mode === 'demo';
   const authorization = demo
     ? { access_token: '', client_token: '', uuid: '00000000000000000000000000000000', name: 'Demo', user_properties: '{}', meta: { type: 'mojang', demo: true } }
-    : await auth.getAuthorization();
+    : await auth.getAuthorization(mode);
   mark('autenticação');
   const java = await javaMgr.resolve(profile.mc, send);
   mark('java pronto');
