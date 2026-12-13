@@ -78,6 +78,14 @@ function closeAccountMenu() {
   menu.hidden = true;
   $('#account').setAttribute('aria-expanded', 'false');
 }
+async function removeSavedAccount(id, name, btn) {
+  if (!confirm(`Queres mesmo remover a conta "${name}" deste launcher?`)) return;
+  await run(btn, async () => {
+    await call('auth:remove', id);
+    await refreshAccount();
+    setStatus('Conta removida: ' + name);
+  });
+}
 async function refreshAccount() {
   const st = await call('auth:status');
   const active = st.active || { id: 'offline', type: 'offline', name: st.username || 'GojoPlayer' };
@@ -89,16 +97,18 @@ async function refreshAccount() {
   const current = document.createElement('div');
   current.className = 'account-current';
   current.innerHTML = `<span class="account-row-avatar">${esc(String(active.name || 'G').slice(0,1))}</span><div class="account-row-info"><b>${esc(active.name)}</b><span>${esc(accountTypeLabel(active.type))}</span></div>`;
-  if (active.type !== 'offline') {
+  if (active.id === 'microsoft') {
     const exit = document.createElement('button');
-    exit.className = 'account-exit'; exit.title = active.type === 'microsoft' ? 'Terminar sessão' : 'Remover conta';
-    exit.textContent = '⇥';
+    exit.className = 'account-exit'; exit.title = 'Terminar sessão'; exit.textContent = '⇥';
     exit.addEventListener('click', () => run(exit, async () => {
-      if (active.type === 'microsoft') await call('auth:logout');
-      else await call('auth:remove', active.id);
-      await refreshAccount(); closeAccountMenu(); setStatus('Sessão terminada.');
+      await call('auth:logout'); await refreshAccount(); closeAccountMenu(); setStatus('Sessão Microsoft terminada.');
     }));
     current.appendChild(exit);
+  } else if (active.id !== 'offline') {
+    const remove = document.createElement('button');
+    remove.className = 'account-exit danger'; remove.title = 'Remover conta'; remove.textContent = '✕';
+    remove.addEventListener('click', () => { closeAccountMenu(); removeSavedAccount(active.id, active.name, remove); });
+    current.appendChild(remove);
   }
   menu.appendChild(current);
   const others = (st.accounts || []).filter(a => a.id !== active.id);
@@ -114,6 +124,12 @@ async function refreshAccount() {
       await call('auth:select', a.id); await refreshAccount(); closeAccountMenu();
       setStatus('Conta selecionada: ' + a.name);
     }));
+    if (a.id !== 'offline') {
+      const remove = document.createElement('button');
+      remove.className = 'account-exit danger'; remove.title = 'Remover conta'; remove.textContent = '✕';
+      remove.addEventListener('click', () => removeSavedAccount(a.id, a.name, remove));
+      row.appendChild(remove);
+    }
     menu.appendChild(row);
   }
   const add = document.createElement('button');
@@ -123,6 +139,24 @@ async function refreshAccount() {
     $('#account-settings').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   menu.appendChild(add);
+
+  // A mesma lista também fica disponível em Configurações > Conta.
+  const saved = $('#account-list');
+  if (saved) {
+    saved.innerHTML = '';
+    for (const a of (st.accounts || [])) {
+      const row = document.createElement('div');
+      row.className = 'item';
+      row.innerHTML = `<div class="info"><b>${esc(a.name)}</b><span>${esc(accountTypeLabel(a.type))}${a.id === active.id ? ' · Em uso' : ''}</span></div>`;
+      if (a.id !== 'offline') {
+        const remove = document.createElement('button');
+        remove.className = 'danger'; remove.textContent = 'Remover conta';
+        remove.addEventListener('click', () => removeSavedAccount(a.id, a.name, remove));
+        row.appendChild(remove);
+      }
+      saved.appendChild(row);
+    }
+  }
 }
 $('#account').addEventListener('click', (e) => {
   e.stopPropagation();
