@@ -20,6 +20,7 @@
       <button data-tab="mods">Mods</button>
       <button data-tab="mods" data-scroll="catalog">Catálogo de Mods</button>
       <button data-tab="mods" data-md="modpack">Instalar Modpacks</button>
+      <button data-tab="clients">Clientes</button>
       <button data-tab="settings">Configurações</button>
       <button data-tab="about">Sobre</button>
     </nav>
@@ -158,6 +159,29 @@
           <button id="md-search" class="primary">Buscar no Modrinth</button>
         </div>
         <div id="md-results" class="list"></div>
+      </section>
+
+      <!-- CLIENTES MINECRAFT -->
+      <section id="tab-clients" class="tab java-only">
+        <div class="card clients-intro">
+          <div class="client-kicker">GOJO CLIENT HUB</div>
+          <h2>Descobre novos clientes Minecraft</h2>
+          <p class="hint">Uma seleção de clientes e launchers conhecidos. Usa sempre os sites oficiais para descarregar os instaladores.</p>
+          <div class="client-warning">ⓘ Estes programas são independentes do Gojo. O botão abre a página oficial de download; não instala o cliente dentro do Gojo.</div>
+        </div>
+        <div class="client-grid">
+          <article class="client-card"><div class="client-logo lunar">L</div><div class="client-meta"><span class="client-type">PVP · JAVA</span><h3>Lunar Client</h3><p>Cliente popular com mods integrados, ferramentas PvP e opções de desempenho.</p></div><button class="primary" data-client="lunar">Baixar <span>↗</span></button></article>
+          <article class="client-card"><div class="client-logo badlion">B</div><div class="client-meta"><span class="client-type">PVP · MODS</span><h3>Badlion Client</h3><p>Biblioteca de mods e recursos PvP. Atualmente é iniciado através do Lunar Client.</p></div><button class="primary" data-client="badlion">Baixar <span>↗</span></button></article>
+          <article class="client-card"><div class="client-logo dawn">D</div><div class="client-meta"><span class="client-type">CLIENTE · MODS</span><h3>Dawn (Feather)</h3><p>Antigo Feather Client, agora Dawn. Inclui módulos, voz e suporte a mods.</p></div><button class="primary" data-client="dawn">Baixar <span>↗</span></button></article>
+          <article class="client-card"><div class="client-logo laby">L</div><div class="client-meta"><span class="client-type">CLIENTE · SOCIAL</span><h3>Laby Client</h3><p>Antigo LabyMod, com muitos mods integrados, chat, cosméticos e ferramentas.</p></div><button class="primary" data-client="laby">Baixar <span>↗</span></button></article>
+          <article class="client-card"><div class="client-logo norisk">N</div><div class="client-meta"><span class="client-type">CLIENTE · COMUNIDADE</span><h3>NoRisk Client</h3><p>Cliente com módulos, cosméticos, amigos e gestão de perfis.</p></div><button class="primary" data-client="norisk">Baixar <span>↗</span></button></article>
+          <article class="client-card"><div class="client-logo arctic">A</div><div class="client-meta"><span class="client-type">CLIENTE · LEVE</span><h3>Arctic Launcher</h3><p>Launcher open-source com funcionalidades de cliente, mods e perfis separados.</p></div><button class="primary" data-client="arctic">Baixar <span>↗</span></button></article>
+          <article class="client-card"><div class="client-logo prism">P</div><div class="client-meta"><span class="client-type">LAUNCHER · MODPACKS</span><h3>Prism Launcher</h3><p>Launcher open-source para gerir instâncias, mods e modpacks.</p></div><button class="primary" data-client="prism">Baixar <span>↗</span></button></article>
+          <article class="client-card"><div class="client-logo modrinth">M</div><div class="client-meta"><span class="client-type">LAUNCHER · MODS</span><h3>Modrinth App</h3><p>Instala e atualiza mods, modpacks e instâncias através do Modrinth.</p></div><button class="primary" data-client="modrinth">Baixar <span>↗</span></button></article>
+          <article class="client-card"><div class="client-logo at">AT</div><div class="client-meta"><span class="client-type">LAUNCHER · MODPACKS</span><h3>ATLauncher</h3><p>Launcher focado em instalar e gerir modpacks de Minecraft.</p></div><button class="primary" data-client="atlauncher">Baixar <span>↗</span></button></article>
+          <article class="client-card"><div class="client-logo gd">GD</div><div class="client-meta"><span class="client-type">LAUNCHER · INSTÂNCIAS</span><h3>GDLauncher</h3><p>Gestor de instâncias e modpacks com uma interface simples.</p></div><button class="primary" data-client="gdlauncher">Baixar <span>↗</span></button></article>
+        </div>
+        <p class="hint client-footnote">Catálogo de projetos independentes; não representa literalmente todos os clientes existentes. Verifica os requisitos e as regras do servidor antes de instalar.</p>
       </section>
 
       <!-- CONFIGURAÇÕES -->
