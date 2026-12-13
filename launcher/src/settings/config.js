@@ -13,7 +13,9 @@ const DEFAULTS = {
   ramMax: 2048,             // MB
   ramMin: 1024,             // MB
   javaPref: 'auto',         // 'auto' | '8' | '17' | '21'
-  msToken: null,            // token de refresh (criptografado)
+  msToken: null,            // token Microsoft cifrado
+  accounts: [],             // contas externas com tokens cifrados
+  activeAccountId: 'offline',
   profiles: [],             // { id, name, mc, loader, loaderVersion, customId }
   lastProfile: null,
 };
