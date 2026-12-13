@@ -33,10 +33,14 @@ function register(send) {
     dataDir: config.ROOT,
   }));
   handle('settings:set', (patch) => {
-    const allowed = ['edition', 'ramMax', 'ramMin', 'javaPref', 'lastProfile'];
+    const allowed = ['edition', 'ramMax', 'ramMin', 'javaPref', 'lastProfile', 'offlineUsername'];
     const clean = {};
     for (const k of allowed) if (k in patch) clean[k] = patch[k];
-    if ('accountMode' in patch && patch.accountMode === 'microsoft') clean.accountMode = 'microsoft';
+    if ('accountMode' in patch && ['microsoft', 'offline', 'none'].includes(patch.accountMode)) clean.accountMode = patch.accountMode;
+    if ('offlineUsername' in clean) {
+      clean.offlineUsername = String(clean.offlineUsername).trim();
+      if (!/^[A-Za-z0-9_]{3,16}$/.test(clean.offlineUsername)) throw new Error('Nickname local inválido: usa 3 a 16 letras, números ou _.');
+    }
     if (clean.ramMax) clean.ramMax = Math.max(1024, Math.min(Number(clean.ramMax), Math.floor(os.totalmem() / 1024 / 1024)));
     if (clean.ramMin) clean.ramMin = Math.max(512, Number(clean.ramMin));
     config.set(clean);
@@ -77,9 +81,10 @@ function register(send) {
     const profile = config.get().profiles.find((p) => p.id === id);
     if (!profile) throw new Error('Perfil não encontrado.');
     config.set({ lastProfile: id });
-    if (mode === 'demo' && server) throw new Error('O modo demo não entra em servidores. Use a conta Microsoft.');
+    if (mode === 'demo' && server) throw new Error('O modo demo não entra em servidores.');
     const addr = server ? cleanAddress(server) : null;
-    await game.play(profile, send, mode === 'demo' ? 'demo' : 'account', 1, addr);
+    const launchMode = ['demo', 'offline'].includes(mode) ? mode : 'account';
+    await game.play(profile, send, launchMode, 1, addr);
     return true;
   });
 
