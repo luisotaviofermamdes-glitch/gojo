@@ -92,3 +92,26 @@ progress { width: 100%; height: 6px; margin-top: 6px; accent-color: var(--accent
 
 body.bedrock .java-only { display: none !important; }
 body.java .bedrock-only { display: none !important; }
+
+
+/* Menu de contas inspirado no seletor de perfis */
+.account-wrap { position: relative; margin-left: auto; z-index: 20; }
+.account-trigger { display: flex; align-items: center; gap: 10px; min-width: 190px; max-width: 280px; padding: 6px 10px; text-align: left; background: #17151d; border: 1px solid #302b3b; border-radius: 12px; }
+.account-trigger:hover { border-color: var(--accent2); }
+.account-avatar, .account-row-avatar { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; border-radius: 10px; color: #fff; font-weight: 800; background: linear-gradient(145deg,#8c68b8,#4c3675); border: 2px solid rgba(255,255,255,.16); text-transform: uppercase; }
+#account-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.account-caret { color: var(--muted); font-size: 17px; }
+.account-menu { position: absolute; top: calc(100% + 8px); right: 0; width: 290px; max-height: min(72vh, 480px); overflow-y: auto; padding: 8px; background: #17161b; border: 1px solid #35313d; border-radius: 15px; box-shadow: 0 16px 42px rgba(0,0,0,.55); }
+.account-menu[hidden] { display: none; }
+.account-menu-heading { padding: 5px 8px 8px; color: #a7a2ae; font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; }
+.account-current, .account-other { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 10px; }
+.account-current { border-bottom: 1px solid #302d35; padding-bottom: 12px; margin-bottom: 6px; }
+.account-other:hover { background: #25222b; }
+.account-row-info { min-width: 0; flex: 1; }
+.account-row-info b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.account-row-info span { display: block; color: #aaa5b1; font-size: 11.5px; }
+.account-switch, .account-exit { flex: 0 0 32px; width: 32px; height: 32px; padding: 0; border: 0; background: transparent; color: #b8b2c1; font-size: 18px; }
+.account-switch:hover, .account-exit:hover { background: #35313d; }
+.account-add { width: 100%; margin-top: 8px; padding: 12px; background: #1d1b20; border-color: #3a3540; font-weight: 700; }
+.account-add span { font-size: 18px; margin-right: 7px; }
+@media (max-width: 700px) { .account-menu { right: -4px; width: min(290px, calc(100vw - 24px)); } .account-trigger { min-width: 0; } }
