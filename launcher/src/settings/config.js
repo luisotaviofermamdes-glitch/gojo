@@ -8,7 +8,8 @@ const CONFIG_FILE = path.join(ROOT, 'config.json');
 
 const DEFAULTS = {
   edition: 'java',          // 'java' | 'bedrock'
-  accountMode: 'none',      // 'microsoft' (conta que possui o jogo) | 'none'
+  accountMode: 'offline',    // 'offline' (perfil local) | 'microsoft'
+  offlineUsername: 'GojoPlayer',
   ramMax: 4096,             // MB
   ramMin: 1024,             // MB
   javaPref: 'auto',         // 'auto' | '8' | '17' | '21'
