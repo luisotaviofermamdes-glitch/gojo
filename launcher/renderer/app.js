@@ -526,12 +526,12 @@ function renderTopVersions(list) {
 
 // Itens do menu que abrem uma seção específica
 $$('[data-md]').forEach((b) => b.addEventListener('click', () => { $('#md-type').value = b.dataset.md; }));
-$('[data-client]').forEach((b) => b.addEventListener('click', () => run(b, async () => {
+$$('[data-client]').forEach((b) => b.addEventListener('click', () => run(b, async () => {
   await call('clients:open', b.dataset.client);
   setStatus('A abrir a página oficial de download…');
 })));
 
-$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
+$$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
   setTimeout(() => $('#' + b.dataset.scroll).scrollIntoView({ behavior: 'smooth' }), 60);
 }));
 
