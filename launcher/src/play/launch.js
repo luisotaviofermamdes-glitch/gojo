@@ -56,12 +56,29 @@ async function play(profile, send, mode = 'account', attempt = 1, server = null)
 
   const launcher = new Client();
   let lastType = null;
+
+  // Agrupa linhas do log para não atualizar a interface a cada mensagem do Java.
+  // Isso reduz a carga de IPC/DOM durante o arranque, sobretudo em PCs com pouca RAM.
+  let pendingLog = '';
+  let logTimer = null;
+  const flushLog = () => {
+    if (logTimer) { clearTimeout(logTimer); logTimer = null; }
+    if (!pendingLog) return;
+    const batch = pendingLog;
+    pendingLog = '';
+    send({ log: batch });
+  };
+  const queueLog = (message) => {
+    pendingLog = (pendingLog + String(message)).slice(-12000);
+    if (!logTimer) logTimer = setTimeout(flushLog, 120);
+  };
+
   launcher.on('progress', (e) => {
     if (e.type !== lastType) { lastType = e.type; mark(`fase ${e.type}`); }
     send({ text: `Baixando ${e.type}`, current: e.task, total: e.total });
   });
   launcher.on('package-extract', () => send({ text: 'Extraindo bibliotecas…' }));
-  launcher.on('debug', (m) => send({ log: m + '\n' }));
+  launcher.on('debug', (m) => queueLog(m + '\n'));
 
   let started = false;
   launcher.on('data', (m) => {
@@ -70,10 +87,11 @@ async function play(profile, send, mode = 'account', attempt = 1, server = null)
       mark('jogo iniciado');
       markVerified(profile);
     }
-    send({ log: m + '\n' });
+    queueLog(m + '\n');
   });
 
   launcher.on('close', (code) => {
+    flushLog();
     // Falhou antes do jogo iniciar numa abertura rápida: provavelmente arquivo corrompido.
     if (code !== 0 && fast && !started) {
       clearVerified(profile);
@@ -93,7 +111,9 @@ async function play(profile, send, mode = 'account', attempt = 1, server = null)
     memory: { max: `${ramMax}M`, min: `${ramMin}M` },
     customArgs: JVM_ARGS,
     customLaunchArgs: serverArgs(profile.mc, server),
-    overrides: { gameDirectory: instanceDir(profile), fastVerify: fast },
+    // MCLC usa 2 ligações por padrão; 6 acelera transferências iniciais sem exagerar
+    // na concorrência para computadores modestos.
+    overrides: { gameDirectory: instanceDir(profile), fastVerify: fast, maxSockets: 6 },
   });
   if (!proc) throw new Error('Não foi possível iniciar o jogo.');
   return true;
