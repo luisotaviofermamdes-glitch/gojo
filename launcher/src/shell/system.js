@@ -61,4 +61,22 @@ async function bedrockStatus() {
 function bedrockInstall() { return shell.openExternal(`ms-windows-store://pdp/?productid=${BEDROCK_PRODUCT}`); }
 function bedrockLaunch() { return shell.openExternal('minecraft:'); }
 
-module.exports = { openFolder, officialLauncher, openOfficialDownload, bedrockStatus, bedrockInstall, bedrockLaunch };
+// Só abre links oficiais da lista da aba Downloads
+const ALLOWED_LINKS = new Set([
+  'https://www.minecraft.net/download',
+  'https://apps.microsoft.com/detail/9nblggh2jhxj',
+  'https://education.minecraft.net',
+  'https://adoptium.net',
+  'https://fabricmc.net/use/',
+  'https://quiltmc.org/install/',
+  'https://files.minecraftforge.net',
+  'https://neoforged.net',
+  'https://modrinth.com',
+  'https://www.curseforge.com/minecraft',
+]);
+function openLink(url) {
+  if (!ALLOWED_LINKS.has(url)) throw new Error('Link não permitido.');
+  return shell.openExternal(url);
+}
+
+module.exports = { openFolder, officialLauncher, openOfficialDownload, bedrockStatus, bedrockInstall, bedrockLaunch, openLink };

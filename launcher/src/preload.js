@@ -7,7 +7,7 @@ const CHANNELS = new Set([
   'mc:versions', 'profile:list', 'profile:create', 'profile:delete',
   'game:play',
   'modrinth:search', 'modrinth:install', 'mods:recommended',
-  'server:add', 'server:remove', 'loader:versions',
+  'server:add', 'server:remove', 'loader:versions', 'links:open',
   'folder:open', 'launcher:check', 'launcher:download',
   'bedrock:status', 'bedrock:install', 'bedrock:launch',
 ]);
