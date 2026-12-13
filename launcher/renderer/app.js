@@ -93,6 +93,7 @@ $('#btn-offline-use').addEventListener('click', (e) => run(e.target, async () =>
   await call('settings:set', { accountMode: 'offline', offlineUsername: username });
   settings.accountMode = 'offline';
   settings.offlineUsername = username;
+  await call('auth:select', 'offline');
   await refreshAccount();
   setStatus(`Perfil local "${username}" selecionado. Não é necessária conta Microsoft.`);
 }));
