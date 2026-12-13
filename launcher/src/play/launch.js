@@ -33,16 +33,13 @@ function isVerified(profile) {
 function markVerified(profile) { fs.writeFileSync(markerFile(profile), versionKey(profile)); }
 function clearVerified(profile) { try { fs.unlinkSync(markerFile(profile)); } catch { /* não existe */ } }
 
-// mode: 'account' (conta Microsoft que possui o jogo) ou 'demo' (demo oficial da Mojang, gratuito)
+// mode: 'offline' (Perfil Local) ou 'microsoft' (conta Microsoft).
 // attempt: 1 = abertura rápida se verificada; 2 = verificação completa (após falha)
 async function play(profile, send, mode = 'account', attempt = 1, server = null) {
   const t0 = Date.now();
   const mark = (label) => send({ log: `[tempo] ${label}: ${((Date.now() - t0) / 1000).toFixed(1)}s\n` });
   const cfg = config.get();
-  const demo = mode === 'demo';
-  const authorization = demo
-    ? { access_token: '', client_token: '', uuid: '00000000000000000000000000000000', name: 'Demo', user_properties: '{}', meta: { type: 'mojang', demo: true } }
-    : await auth.getAuthorization(mode);
+  const authorization = await auth.getAuthorization(mode);
   mark('autenticação');
   const java = await javaMgr.resolve(profile.mc, send);
   mark('java pronto');
@@ -91,8 +88,6 @@ async function play(profile, send, mode = 'account', attempt = 1, server = null)
     memory: { max: `${ramMax}M`, min: `${ramMin}M` },
     customArgs: JVM_ARGS,
     customLaunchArgs: serverArgs(profile.mc, server),
-    // lista de textos, como o minecraft-launcher-core espera (ex.: ['is_demo_user'])
-    ...(demo ? { features: ['is_demo_user'] } : {}),
     overrides: { gameDirectory: instanceDir(profile), fastVerify: fast },
   });
   if (!proc) throw new Error('Não foi possível iniciar o jogo.');
