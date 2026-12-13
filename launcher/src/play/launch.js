@@ -41,6 +41,7 @@ async function play(profile, send, mode = 'account', attempt = 1, server = null)
   const mark = (label) => send({ log: `[tempo] ${label}: ${((Date.now() - t0) / 1000).toFixed(1)}s\n` });
   const cfg = config.get();
   const authorization = await auth.getAuthorization(mode);
+  const accountJvmArgs = mode === 'account' ? await auth.launchOptions() : [];
   mark('autenticação');
   const java = await javaMgr.resolve(profile.mc, send);
   mark('java pronto');
@@ -109,7 +110,7 @@ async function play(profile, send, mode = 'account', attempt = 1, server = null)
     javaPath: java.path,
     version: { number: profile.mc, type: 'release', ...(profile.customId ? { custom: profile.customId } : {}) },
     memory: { max: `${ramMax}M`, min: `${ramMin}M` },
-    customArgs: JVM_ARGS,
+    customArgs: [...JVM_ARGS, ...accountJvmArgs],
     customLaunchArgs: serverArgs(profile.mc, server),
     // MCLC usa 2 ligações por padrão; 6 acelera transferências iniciais sem exagerar
     // na concorrência para computadores modestos.
