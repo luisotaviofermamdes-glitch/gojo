@@ -83,12 +83,23 @@ function removeAccount(id) {
   if(id==='microsoft'){xbox=null;config.set({msToken:null});} return true;
 }
 function logoutMicrosoft(){xbox=null;const c=config.get();config.set({msToken:null,activeAccountId:'offline',accountMode:'offline',accounts:(c.accounts||[]).filter(a=>a.id!=='microsoft')});}
-async function getAuthorization(mode=null) {
-  const c=config.get(), a=mode==='offline'?{type:'offline'}:mode==='microsoft'?{type:'microsoft'}:activeAccount();
+async function authorizationForAccount(a) {
+  const c=config.get();
   if(a.type==='offline') return createOfflineAuthorization(c.offlineUsername);
   if(a.type==='microsoft'){if(!xbox&&!(await restoreMicrosoft()))throw new Error('Sessão Microsoft expirada. Faça login novamente.');return (await xbox.getMinecraft()).mclc();}
   if(a.type==='elyby') return getElyAuthorization(a);
   throw new Error('Selecione uma conta para jogar.');
+}
+async function getAuthorization(mode=null) {
+  const a=mode==='offline'?{type:'offline'}:mode==='microsoft'?{type:'microsoft'}:activeAccount();
+  return authorizationForAccount(a);
+}
+async function launchContext() {
+  const selected=activeAccount();
+  const account={id:selected.id,type:selected.type,name:selected.name};
+  const authorization=await authorizationForAccount(selected);
+  const jvmArgs=selected.type==='elyby'?await elyJvmArgs():[];
+  return {authorization,jvmArgs,account};
 }
 async function launchOptions(){return activeAccount().type==='elyby'?elyJvmArgs():[];}
 async function status(){
@@ -96,4 +107,4 @@ async function status(){
   return {mode:a.type,microsoft:!!xbox,offline:a.type==='offline',username:c.offlineUsername,active:{id:a.id,type:a.type,name:a.name},
     accounts:listAccounts().map(({id,type,name})=>({id,type,name}))};
 }
-module.exports={loginMicrosoft,loginElyby,logoutMicrosoft,getAuthorization,launchOptions,status,createOfflineAuthorization,selectAccount,removeAccount};
+module.exports={loginMicrosoft,loginElyby,logoutMicrosoft,getAuthorization,launchOptions,launchContext,status,createOfflineAuthorization,selectAccount,removeAccount};
