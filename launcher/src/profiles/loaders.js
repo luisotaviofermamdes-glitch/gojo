@@ -9,9 +9,13 @@ const MANIFEST = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.jso
 const FORGE_META = 'https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml';
 const NEOFORGE_META = 'https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml';
 
-async function mcVersions() {
+async function mcVersions(type = 'release') {
+  const allowed = ['release', 'snapshot', 'old_beta', 'old_alpha', 'all'];
+  const filter = allowed.includes(String(type)) ? String(type) : 'release';
   const m = await getJson(MANIFEST);
-  return m.versions.filter((v) => v.type === 'release').map((v) => v.id);
+  return m.versions
+    .filter((v) => filter === 'all' || v.type === filter)
+    .map((v) => v.id);
 }
 
 async function readXmlVersions(url) {
