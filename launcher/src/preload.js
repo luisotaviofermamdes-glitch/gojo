@@ -8,7 +8,7 @@ const CHANNELS = new Set([
   'game:play',
   'modrinth:search', 'modrinth:install', 'mods:recommended', 'mod:upload',
   'server:add', 'server:remove', 'loader:versions',
-  'folder:open', 'launcher:check', 'launcher:download',
+  'folder:open', 'launcher:check', 'launcher:download', 'clients:open',
   'bedrock:status', 'bedrock:install', 'bedrock:launch',
 ]);
 
