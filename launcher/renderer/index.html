@@ -35,7 +35,7 @@
         <button id="ed-java" class="seg active">Java</button>
         <button id="ed-bedrock" class="seg">Bedrock</button>
       </div>
-      <div id="account" class="account"></div>
+      <div class="account-wrap"><button id="account" class="account-trigger" aria-expanded="false" aria-haspopup="true"><span class="account-avatar">G</span><span id="account-label">Conta</span><span class="account-caret">⌄</span></button><div id="account-menu" class="account-menu" hidden></div></div>
     </header>
 
     <section class="hero">
@@ -168,7 +168,7 @@
 
       <!-- CONFIGURAÇÕES -->
       <section id="tab-settings" class="tab">
-        <div class="card java-only">
+        <div class="card java-only" id="account-settings">
           <h2>Conta</h2>
           <div class="row">
             <button id="btn-ms-login" class="primary">Entrar com Microsoft</button>
