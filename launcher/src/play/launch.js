@@ -40,8 +40,13 @@ async function play(profile, send, mode = 'account', attempt = 1, server = null)
   const t0 = Date.now();
   const mark = (label) => send({ log: `[tempo] ${label}: ${((Date.now() - t0) / 1000).toFixed(1)}s\n` });
   const cfg = config.get();
-  const authorization = await auth.getAuthorization(mode);
-  const accountJvmArgs = mode === 'account' ? await auth.launchOptions() : [];
+  const launchAccount = mode === 'account' ? await auth.launchContext() : null;
+  const authorization = launchAccount ? launchAccount.authorization : await auth.getAuthorization(mode);
+  const accountJvmArgs = launchAccount ? launchAccount.jvmArgs : [];
+  if (launchAccount) {
+    send({ text: `Iniciando Minecraft com ${launchAccount.account.name} (${launchAccount.account.type})…` });
+    mark(`conta selecionada: ${launchAccount.account.name} [${launchAccount.account.type}]`);
+  }
   mark('autenticação');
   const java = await javaMgr.resolve(profile.mc, send);
   mark('java pronto');
