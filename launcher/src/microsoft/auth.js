@@ -10,6 +10,17 @@ const dec = (s) => s.startsWith('enc:') ? safeStorage.decryptString(Buffer.from(
 function listAccounts() {
   const c=config.get(); return [{id:'offline',type:'offline',name:c.offlineUsername||'GojoPlayer'},...(c.accounts||[])];
 }
+function createOfflineAccount(username) {
+  const name=String(username||'').trim();
+  if(!/^[A-Za-z0-9_]{3,16}$/.test(name)) throw new Error('O nickname local deve ter 3 a 16 caracteres: letras, números ou _.');
+  const uuid=crypto.createHash('md5').update('OfflinePlayer:'+name,'utf8').digest('hex');
+  const id='local-'+uuid;
+  const c=config.get();
+  if(listAccounts().some(a=>a.name.toLowerCase()===name.toLowerCase())) throw new Error('Já existe uma conta com esse nickname.');
+  const account={id,type:'offline',name};
+  config.set({accounts:[...(c.accounts||[]),account],activeAccountId:id,accountMode:'offline'});
+  return account;
+}
 function activeAccount() { const c=config.get(); const all=listAccounts(); return all.find(a=>a.id===c.activeAccountId)||all.find(a=>a.type===c.accountMode)||all[0]; }
 function selectAccount(id) {
   const a=listAccounts().find(x=>x.id===id); if(!a) throw new Error('Conta não encontrada.');
@@ -77,7 +88,7 @@ async function elyJvmArgs() {
   return ['-javaagent:'+jar+'=ely.by','-Dauthlibinjector.yggdrasil.prefetched='+encoded];
 }
 function removeAccount(id) {
-  if(id==='offline') throw new Error('O Perfil Local não pode ser removido.');
+  if(id==='offline') throw new Error('A conta local padrão não pode ser removida.');
   const c=config.get(); config.set({accounts:(c.accounts||[]).filter(a=>a.id!==id),
     activeAccountId:c.activeAccountId===id?'offline':c.activeAccountId,accountMode:c.activeAccountId===id?'offline':c.accountMode});
   if(id==='microsoft'){xbox=null;config.set({msToken:null});} return true;
@@ -85,7 +96,7 @@ function removeAccount(id) {
 function logoutMicrosoft(){xbox=null;const c=config.get();config.set({msToken:null,activeAccountId:'offline',accountMode:'offline',accounts:(c.accounts||[]).filter(a=>a.id!=='microsoft')});}
 async function authorizationForAccount(a) {
   const c=config.get();
-  if(a.type==='offline') return createOfflineAuthorization(c.offlineUsername);
+  if(a.type==='offline') return createOfflineAuthorization(a.name || c.offlineUsername);
   if(a.type==='microsoft'){if(!xbox&&!(await restoreMicrosoft()))throw new Error('Sessão Microsoft expirada. Faça login novamente.');return (await xbox.getMinecraft()).mclc();}
   if(a.type==='elyby') return getElyAuthorization(a);
   throw new Error('Selecione uma conta para jogar.');
@@ -107,4 +118,4 @@ async function status(){
   return {mode:a.type,microsoft:!!xbox,offline:a.type==='offline',username:c.offlineUsername,active:{id:a.id,type:a.type,name:a.name},
     accounts:listAccounts().map(({id,type,name})=>({id,type,name}))};
 }
-module.exports={loginMicrosoft,loginElyby,logoutMicrosoft,getAuthorization,launchOptions,launchContext,status,createOfflineAuthorization,selectAccount,removeAccount};
+module.exports={loginMicrosoft,loginElyby,logoutMicrosoft,getAuthorization,launchOptions,launchContext,status,createOfflineAuthorization,createOfflineAccount,selectAccount,removeAccount};
