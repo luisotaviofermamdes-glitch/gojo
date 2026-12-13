@@ -44,6 +44,17 @@ jobs:
           path: launcher/dist/*.exe
           if-no-files-found: error
 
+      - name: Publicar download direto (branch main)
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view latest >/dev/null 2>&1; then
+            gh release create latest --title "Gojo Launcher - versão mais recente" --notes "Download direto da versão mais recente do Gojo Launcher."
+          fi
+          gh release upload latest dist/*.exe --clobber
+
       - name: Publicar release (só em tags v*)
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
