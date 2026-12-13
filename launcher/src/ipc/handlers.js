@@ -114,6 +114,9 @@ function register(send) {
   handle('bedrock:status', () => system.bedrockStatus());
   handle('bedrock:install', () => system.bedrockInstall());
   handle('bedrock:launch', () => system.bedrockLaunch());
+
+  // Links oficiais (aba Downloads)
+  handle('links:open', (url) => system.openLink(url));
 }
 
 module.exports = { register };

@@ -376,6 +376,11 @@ $$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
   setTimeout(() => $('#' + b.dataset.scroll).scrollIntoView({ behavior: 'smooth' }), 60);
 }));
 
+// ---------- downloads ----------
+$$('[data-url]').forEach((b) => b.addEventListener('click', () => {
+  call('links:open', b.dataset.url).catch((e) => setStatus(e.message, true));
+}));
+
 // ---------- início ----------
 (async function init() {
   try {
