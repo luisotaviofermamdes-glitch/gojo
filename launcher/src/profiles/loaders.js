@@ -9,10 +9,19 @@ const MANIFEST = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.jso
 const FORGE_META = 'https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml';
 const NEOFORGE_META = 'https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml';
 
+async function versionManifest() { return getJson(MANIFEST); }
+
+async function mcVersionType(mc) {
+  const m = await versionManifest();
+  const item = m.versions.find((v) => v.id === String(mc));
+  if (!item) throw new Error(`A versão ${mc} não existe no manifesto oficial do Minecraft.`);
+  return item.type;
+}
+
 async function mcVersions(type = 'release') {
   const allowed = ['release', 'snapshot', 'old_beta', 'old_alpha', 'all'];
   const filter = allowed.includes(String(type)) ? String(type) : 'release';
-  const m = await getJson(MANIFEST);
+  const m = await versionManifest();
   return m.versions
     .filter((v) => filter === 'all' || v.type === filter)
     .map((v) => v.id);
@@ -129,4 +138,4 @@ async function installLoader(loader, mc, send, version = null) {
   return { loaderVersion: null, customId: null };
 }
 
-module.exports = { mcVersions, loaderVersions, installLoader };
+module.exports = { mcVersions, mcVersionType, loaderVersions, installLoader };
