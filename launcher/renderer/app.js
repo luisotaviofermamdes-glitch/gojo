@@ -111,6 +111,7 @@ async function refreshProfiles() {
   profiles = await call('profile:list');
   fillProfileSelect($('#play-profile'));
   fillProfileSelect($('#md-profile'));
+  fillProfileSelect($('#upload-mod-profile'));
   fillServers();
   const list = $('#profile-list');
   list.innerHTML = profiles.length ? '' : '<p class="hint">Nenhum perfil ainda.</p>';
@@ -188,6 +189,15 @@ async function refreshOfficial() {
     : 'Minecraft Launcher oficial NÃO encontrado. Você pode baixá-lo no site oficial.';
 }
 $('#btn-official').addEventListener('click', () => call('launcher:download').catch((e) => setStatus(e.message, true)));
+
+// ---------- adicionar mod local (.jar) ----------
+$('#btn-upload-mod').addEventListener('click', (e) => run(e.target, async () => {
+  const profileId = $('#upload-mod-profile').value;
+  if (!profileId) throw new Error('Crie ou selecione um perfil primeiro.');
+  const result = await call('mod:upload', profileId);
+  if (result && result.cancelled) return;
+  setStatus(`Mod ${result.name} adicionado ao perfil selecionado.`);
+}));
 
 // ---------- mods e packs ----------
 $('#md-search').addEventListener('click', (e) => run(e.target, async () => {
