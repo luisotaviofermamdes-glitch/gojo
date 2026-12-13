@@ -76,14 +76,13 @@ function register(send) {
     return true;
   });
 
-  // Jogar: mode 'account' (conta que possui o jogo) ou 'demo' (demo oficial)
+  // Jogar com Perfil Local ou conta Microsoft.
   handle('game:play', async (id, mode, server) => {
     const profile = config.get().profiles.find((p) => p.id === id);
     if (!profile) throw new Error('Perfil não encontrado.');
     config.set({ lastProfile: id });
-    if (mode === 'demo' && server) throw new Error('O modo demo não entra em servidores.');
     const addr = server ? cleanAddress(server) : null;
-    const launchMode = ['demo', 'offline'].includes(mode) ? mode : 'account';
+    const launchMode = mode === 'offline' ? 'offline' : 'microsoft';
     await game.play(profile, send, launchMode, 1, addr);
     return true;
   });
