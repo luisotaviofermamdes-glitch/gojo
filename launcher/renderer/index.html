@@ -169,6 +169,24 @@
           <p class="hint">Uma seleção de clientes e launchers conhecidos. Usa sempre os sites oficiais para descarregar os instaladores.</p>
           <div class="client-warning">ⓘ Estes programas são independentes do Gojo. O botão abre a página oficial de download; não instala o cliente dentro do Gojo.</div>
         </div>
+        <div class="card client-installer">
+          <div class="client-kicker">INSTALAÇÃO DIRETA</div>
+          <h2>Instalar um cliente dentro do Gojo</h2>
+          <p class="hint">Cria uma instância Minecraft pronta para jogar. O Gojo instala o loader escolhido e prepara a versão correta do Java. Na primeira abertura, descarrega os ficheiros oficiais do Minecraft.</p>
+          <div class="grid">
+            <label>Versão do Minecraft <select id="client-mc-version"></select></label>
+            <label>Tipo de cliente <select id="client-loader">
+              <option value="fabric">Fabric — mods e desempenho</option>
+              <option value="forge">Forge — mods clássicos</option>
+              <option value="neoforge">NeoForge — mods modernos</option>
+              <option value="quilt">Quilt — mods</option>
+              <option value="vanilla">Vanilla — sem mods</option>
+            </select></label>
+            <label>Nome do perfil <input id="client-profile-name" maxlength="32" value="Meu Cliente Gojo"></label>
+          </div>
+          <button id="btn-install-client" class="primary">Instalar no Gojo</button>
+          <p class="hint">Clientes fechados como Lunar e Badlion continuam a exigir os seus próprios instaladores. Esta opção instala diretamente no Gojo uma instância equivalente e compatível.</p>
+        </div>
         <div class="client-grid">
           <article class="client-card"><div class="client-logo lunar">L</div><div class="client-meta"><span class="client-type">PVP · JAVA</span><h3>Lunar Client</h3><p>Cliente popular com mods integrados, ferramentas PvP e opções de desempenho.</p></div><button class="primary" data-client="lunar">Baixar <span>↗</span></button></article>
           <article class="client-card"><div class="client-logo badlion">B</div><div class="client-meta"><span class="client-type">PVP · MODS</span><h3>Badlion Client</h3><p>Biblioteca de mods e recursos PvP. Atualmente é iniciado através do Lunar Client.</p></div><button class="primary" data-client="badlion">Baixar <span>↗</span></button></article>
