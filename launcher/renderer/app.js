@@ -250,6 +250,19 @@ async function refreshLoaderVersions() {
 $('#np-loader').addEventListener('change', refreshLoaderVersions);
 $('#np-version').addEventListener('change', refreshLoaderVersions);
 
+async function fillMinecraftVersions(select, type) {
+  const versions = await call('mc:versions', type).catch(() => []);
+  select.innerHTML = versions.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('') || '<option value="">(sem versões disponíveis)</option>';
+  return versions;
+}
+$('#np-version-type').addEventListener('change', async () => {
+  await fillMinecraftVersions($('#np-version'), $('#np-version-type').value);
+  await refreshLoaderVersions();
+});
+$('#client-version-type').addEventListener('change', async () => {
+  await fillMinecraftVersions($('#client-mc-version'), $('#client-version-type').value);
+});
+
 $('#np-create').addEventListener('click', (e) => run(e.target, async () => {
   const version = $('#np-loader-ver').value || null;
   const profile = await call('profile:create', {
@@ -529,9 +542,8 @@ $('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
     renderCatalog();
     refreshOfficial();
     refreshBedrock();
-    const versions = await call('mc:versions').catch(() => []);
-    $('#np-version').innerHTML = versions.map((v) => `<option>${esc(v)}</option>`).join('') || '<option value="">(sem internet)</option>';
-    $('#client-mc-version').innerHTML = $('#np-version').innerHTML;
+    const versions = await fillMinecraftVersions($('#np-version'), 'release');
+    await fillMinecraftVersions($('#client-mc-version'), 'release');
     refreshLoaderVersions();
     renderTopVersions(versions);
   } catch (e) {
