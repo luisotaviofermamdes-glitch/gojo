@@ -211,6 +211,7 @@ async function refreshProfiles() {
   fillProfileSelect($('#md-profile'));
   fillProfileSelect($('#hub-profile'));
   fillProfileSelect($('#upload-mod-profile'));
+  fillProfileSelect($('#own-mod-profile'));
   fillServers();
   const list = $('#profile-list');
   list.innerHTML = profiles.length ? '' : '<p class="hint">Nenhum perfil ainda.</p>';
@@ -316,6 +317,26 @@ $('#btn-upload-mod').addEventListener('click', (e) => run(e.target, async () => 
   if (result && result.cancelled) return;
   setStatus(`Mod ${result.name} adicionado ao perfil selecionado.`);
 }));
+
+
+async function renderOwnMods() {
+  const box = $('#own-mod-list');
+  const mods = await call('custom-mods:list');
+  box.innerHTML = '';
+  if (!mods.length) { box.innerHTML = '<p class="hint">Ainda não há mods próprios publicados.</p>'; return; }
+  for (const mod of mods) {
+    const card = document.createElement('article');
+    card.className = 'card own-mod-card';
+    card.innerHTML = `<div class="own-mod-icon">G</div><div class="own-mod-meta"><span class="own-mod-tag">MOD DO GOJO</span><h3>${esc(mod.name)} <small>v${esc(mod.version)}</small></h3><p>${esc(mod.description)}</p><span class="hint">Minecraft ${esc(mod.minecraft)} · ${esc(mod.loader)} · por ${esc(mod.author)}</span></div><button class="primary own-mod-install">Instalar</button>`;
+    $('.own-mod-install', card).addEventListener('click', (ev) => run(ev.target, async () => {
+      const profileId = $('#own-mod-profile').value;
+      if (!profileId) throw new Error('Cria ou seleciona um perfil primeiro.');
+      const result = await call('custom-mods:install', { modId: mod.id, profileId });
+      setStatus(`${result.name} instalado em "${result.profile}".`);
+    }));
+    box.appendChild(card);
+  }
+}
 
 // ---------- mods e packs ----------
 $('#md-search').addEventListener('click', (e) => run(e.target, async () => {
@@ -558,6 +579,7 @@ $$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
     await refreshAccount();
     await refreshProfiles();
     renderCatalog();
+    await renderOwnMods();
     refreshOfficial();
     refreshBedrock();
     const versions = await fillMinecraftVersions($('#np-version'), 'release');
