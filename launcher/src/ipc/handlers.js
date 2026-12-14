@@ -6,6 +6,7 @@ const javaMgr = require('../java');
 const loaders = require('../profiles/loaders');
 const game = require('../play/launch');
 const modrinth = require('../mods/modrinth');
+const customMods = require('../mods/custom');
 const system = require('../shell/system');
 
 // Endereço de servidor: host ou host:porta (sem espaços nem caracteres estranhos)
@@ -137,6 +138,10 @@ function register(send) {
     fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
     return { name, profile: profile.name };
   });
+
+  // Mods próprios criados para o Gojo
+  handle('custom-mods:list', () => customMods.list());
+  handle('custom-mods:install', (q) => customMods.install(q, send));
 
   // Mods e packs
   handle('modrinth:search', (q) => modrinth.search(q));
