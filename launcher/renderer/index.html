@@ -18,6 +18,7 @@
       <button data-tab="play" class="active">Início</button>
       <button data-tab="profiles">Versões</button>
       <button data-tab="mods">Mods</button>
+      <button data-tab="my-mods">Meus Mods</button>
       <button data-tab="mods" data-scroll="catalog">Catálogo de Mods</button>
       <button data-tab="mods" data-md="modpack">Instalar Modpacks</button>
       <button data-tab="mod-library">Biblioteca de Mods</button>
@@ -130,6 +131,17 @@
           <h2>Seus perfis</h2>
           <div id="profile-list" class="list"></div>
         </div>
+      </section>
+
+      <!-- MODS CRIADOS PARA O GOJO -->
+      <section id="tab-my-mods" class="tab java-only">
+        <div class="card own-mods-hero">
+          <div class="own-mods-kicker">GOJO ORIGINALS</div>
+          <h2>Mods criados para o Gojo</h2>
+          <p class="hint">Aqui aparecem apenas os mods próprios incluídos no launcher, separados do catálogo público do Modrinth.</p>
+          <label>Instalar no perfil <select id="own-mod-profile"></select></label>
+        </div>
+        <div id="own-mod-list" class="own-mod-grid"></div>
       </section>
 
       <!-- MODS -->
