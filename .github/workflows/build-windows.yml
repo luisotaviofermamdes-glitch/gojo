@@ -37,45 +37,11 @@ jobs:
       - name: Gerar instalador (.exe)
         run: npm run dist
 
-      - name: Criar ISO para Windows 11
-        shell: pwsh
-        run: |
-          choco install windows-adk-oscdimg -y --no-progress
-          $adkTools = Join-Path "${env:ProgramFiles(x86)}" 'Windows Kits\10\Assessment and Deployment Kit\Deployment Tools'
-          $oscdimg = Get-ChildItem -Path $adkTools -Filter 'oscdimg.exe' -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $oscdimg) { throw "oscdimg.exe não encontrado em $adkTools após instalar o Windows ADK." }
-
-          $installer = Get-ChildItem -Path dist -Filter '*.exe' | Select-Object -First 1
-          if (-not $installer) { throw 'O instalador EXE não foi encontrado em dist.' }
-
-          $isoRoot = Join-Path $PWD 'dist\gojo-iso'
-          New-Item -ItemType Directory -Force -Path $isoRoot | Out-Null
-          Copy-Item $installer.FullName (Join-Path $isoRoot $installer.Name) -Force
-
-          @'
-          GOJO LAUNCHER - WINDOWS 11
-
-          1. Abra o ficheiro Gojo-Launcher-Setup-*.exe.
-          2. Siga os passos do instalador.
-          3. Depois da instalação, abra o Gojo Launcher pelo menu Iniciar.
-
-          Esta ISO contém o instalador do Gojo Launcher. Não é uma imagem do Windows
-          e não instala nem substitui o sistema operativo.
-          '@ | Set-Content -Path (Join-Path $isoRoot 'LEIA-ME.txt') -Encoding UTF8
-
-          $isoPath = Join-Path $PWD 'dist\Gojo-Launcher-Windows11.iso'
-          & $oscdimg.FullName -m -o -u2 -udfver102 $isoRoot $isoPath
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $isoPath)) {
-            throw 'Não foi possível criar a imagem ISO.'
-          }
-
-      - name: Enviar instalador e ISO
+      - name: Enviar apenas o instalador EXE
         uses: actions/upload-artifact@v4
         with:
-          name: gojo-launcher-windows11
-          path: |
-            launcher/dist/*.exe
-            launcher/dist/*.iso
+          name: gojo-launcher-windows
+          path: launcher/dist/*.exe
           if-no-files-found: error
 
       - name: Publicar download direto (branch main)
@@ -87,7 +53,8 @@ jobs:
           if ! gh release view latest >/dev/null 2>&1; then
             gh release create latest --title "Gojo Launcher - versão mais recente" --notes "Download direto da versão mais recente do Gojo Launcher."
           fi
-          gh release upload latest dist/*.exe dist/*.iso --clobber
+          gh release delete-asset latest Gojo-Launcher-Windows11.iso --yes || true
+          gh release upload latest dist/*.exe --clobber
 
       - name: Publicar release (só em tags v*)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -95,6 +62,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.exe dist/*.iso \
+          gh release create "$GITHUB_REF_NAME" dist/*.exe \
             --title "Gojo Launcher $GITHUB_REF_NAME" \
             --generate-notes
