@@ -176,6 +176,7 @@ function register(send) {
     const target = path.join(saves, worldName);
     const stage = path.join(saves, '.gojo-restore-' + Date.now());
     const previous = path.join(saves, '.gojo-previous-' + Date.now());
+    fs.mkdirSync(stage, { recursive: true });
     zip.extractAllTo(stage, false);
     const stagedWorld = path.join(stage, worldName);
     if (!fs.existsSync(stagedWorld) || !fs.statSync(stagedWorld).isDirectory()) {
