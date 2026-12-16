@@ -350,7 +350,39 @@ async function renderOwnMods() {
     }));
     box.appendChild(card);
   }
+} 
+
+async function refreshInstalledMods() {
+  const box = $('#installed-mod-list');
+  if (!box) return;
+  const profileId = $('#own-mod-profile').value;
+  if (!profileId) {
+    box.innerHTML = '<p class="hint">Cria ou seleciona um perfil para ver os mods.</p>';
+    return;
+  }
+  box.innerHTML = '<p class="hint">A carregar os mods instalados…</p>';
+  try {
+    const mods = await call('mod:list', profileId);
+    box.innerHTML = '';
+    if (!mods.length) {
+      box.innerHTML = '<p class="hint">Ainda não há ficheiros .jar neste perfil. Adiciona mods na aba Mods.</p>';
+      return;
+    }
+    for (const mod of mods) {
+      const row = document.createElement('div');
+      row.className = 'item installed-mod-row';
+      const size = mod.size < 1024 * 1024 ? (mod.size / 1024).toFixed(1) + ' KB' : (mod.size / 1024 / 1024).toFixed(2) + ' MB';
+      row.innerHTML = `<div class="info"><b>${esc(mod.name)}</b><span>JAR · ${size}</span></div><span class="own-mod-tag">INSTALADO</span>`;
+      box.appendChild(row);
+    }
+    setStatus(mods.length + ' mod(s) encontrado(s) neste perfil.');
+  } catch (e) {
+    box.innerHTML = '<p class="hint">Não foi possível carregar os mods.</p>';
+    setStatus(e.message, true);
+  }
 }
+$('#own-mod-profile').addEventListener('change', refreshInstalledMods);
+
 
 // ---------- mods e packs ----------
 $('#md-search').addEventListener('click', (e) => run(e.target, async () => {
@@ -594,6 +626,7 @@ $$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
     await refreshProfiles();
     renderCatalog();
     await renderOwnMods();
+    await refreshInstalledMods();
     refreshOfficial();
     refreshBedrock();
     const versions = await fillMinecraftVersions($('#np-version'), 'release');
