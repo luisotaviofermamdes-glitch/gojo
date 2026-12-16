@@ -232,3 +232,11 @@ body[data-theme="cosmos"] {
 }
 body[data-theme="cosmos"] .hero { background:linear-gradient(100deg,rgba(13,18,31,.92),rgba(40,42,59,.86)),radial-gradient(ellipse at 80% 20%,#8c8d9a55,transparent 55%); }
 body[data-theme="cosmos"] .card { background:rgba(13,18,31,.92); backdrop-filter:blur(8px); }
+
+
+/* Painéis de monitor e backups */
+.stat-tile{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:7px;min-height:92px}
+.stat-tile b{font-size:13px;color:var(--muted)}
+.stat-tile strong{font-size:25px;color:var(--accent2)}
+.stat-tile .hint{margin:0;font-size:12px}
+#backup-list .item .info span{overflow-wrap:anywhere}
