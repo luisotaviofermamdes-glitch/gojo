@@ -377,7 +377,13 @@ async function refreshInstalledMods() {
       const row = document.createElement('div');
       row.className = 'item installed-mod-row';
       const size = mod.size < 1024 * 1024 ? (mod.size / 1024).toFixed(1) + ' KB' : (mod.size / 1024 / 1024).toFixed(2) + ' MB';
-      row.innerHTML = `<div class="info"><b>${esc(mod.name)}</b><span>JAR · ${size}</span></div><span class="own-mod-tag">INSTALADO</span>`;
+      row.innerHTML = `<div class="info"><b>${esc(mod.name)}</b><span>JAR · ${size}</span></div><button class="danger remove-installed-mod" type="button">Remover</button>`;
+      row.querySelector(".remove-installed-mod").addEventListener("click", () => run(row.querySelector("button"), async () => {
+        if (!confirm(`Remover ${mod.name} deste perfil?`)) return;
+        await call("mod:remove", profileId, mod.name);
+        setStatus(`${mod.name} removido.`);
+        await refreshInstalledMods();
+      }));
       box.appendChild(row);
     }
     setStatus(mods.length + ' mod(s) encontrado(s) neste perfil.');
@@ -496,6 +502,15 @@ function bindRam() {
   max.addEventListener('input', upd); min.addEventListener('input', upd);
   max.addEventListener('change', save); min.addEventListener('change', save);
   upd();
+  $('#btn-low-spec').addEventListener('click', () => run($('#btn-low-spec'), async () => {
+    const recommendedMax = Math.min(safeMax, 1536);
+    max.value = recommendedMax;
+    min.value = Math.min(512, recommendedMax);
+    upd();
+    await call('settings:set', { ramMax: Number(max.value), ramMin: Number(min.value) });
+    settings.ramMax = Number(max.value); settings.ramMin = Number(min.value);
+    setStatus('Otimização de memória aplicada.');
+  }));
 }
 $('#st-java').addEventListener('change', (e) => call('settings:set', { javaPref: e.target.value })
   .then(() => setStatus('Versão do Java salva.')).catch((err) => setStatus(err.message, true)));
