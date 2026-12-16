@@ -1,5 +1,6 @@
 const { ipcMain, dialog, BrowserWindow, shell } = require('electron');
 const os = require('os');
+const fsSafeMkdir = (dir) => require('fs').mkdirSync(dir, { recursive: true });
 const config = require('../settings/config');
 const auth = require('../microsoft/auth');
 const javaMgr = require('../java');
@@ -71,6 +72,78 @@ function register(send) {
       return { ...result, opened: true };
     }
     return result;
+  });
+
+  // Monitor de desempenho: CPU do processo Gojo e memória do sistema.
+  let previousCpu = process.cpuUsage();
+  let previousCpuTime = process.hrtime.bigint();
+  handle('system:stats', () => {
+    const cpuNow = process.cpuUsage(previousCpu);
+    const timeNow = process.hrtime.bigint();
+    const elapsedUs = Number(timeNow - previousCpuTime) / 1000;
+    const cores = Math.max(1, os.cpus().length);
+    const cpuPercent = elapsedUs > 0 ? Math.min(100, ((cpuNow.user + cpuNow.system) / (elapsedUs * cores)) * 100) : 0;
+    previousCpu = process.cpuUsage();
+    previousCpuTime = timeNow;
+    const total = os.totalmem();
+    const free = os.freemem();
+    const used = total - free;
+    return {
+      cpuPercent: Math.round(cpuPercent),
+      ramUsedMb: Math.round(used / 1024 / 1024),
+      ramTotalMb: Math.round(total / 1024 / 1024),
+      appRamMb: Math.round(process.memoryUsage().rss / 1024 / 1024),
+    };
+  });
+
+  // Mundos e cópias de segurança ZIP por perfil.
+  const backupRoot = require('path').join(config.ROOT, 'backups');
+  handle('backup:worlds', (profileId) => {
+    const profile = config.get().profiles.find((p) => p.id === profileId);
+    if (!profile) throw new Error('Seleciona um perfil válido.');
+    const fs = require('fs');
+    const path = require('path');
+    const saves = path.join(game.instanceDir(profile), 'saves');
+    if (!fs.existsSync(saves)) return [];
+    return fs.readdirSync(saves, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort((a, b) => a.localeCompare(b));
+  });
+  handle('backup:list', (profileId) => {
+    const fs = require('fs');
+    const path = require('path');
+    const dir = path.join(backupRoot, String(profileId || '').replace(/[^a-zA-Z0-9_-]/g, ''));
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.zip'))
+      .map((entry) => {
+        const full = path.join(dir, entry.name);
+        return { name: entry.name, size: fs.statSync(full).size };
+      }).sort((a, b) => b.name.localeCompare(a.name));
+  });
+  handle('backup:create', (profileId, worldName) => {
+    const profile = config.get().profiles.find((p) => p.id === profileId);
+    if (!profile) throw new Error('Perfil não encontrado.');
+    const fs = require('fs');
+    const path = require('path');
+    const safeWorld = String(worldName || '');
+    if (!safeWorld || safeWorld !== path.basename(safeWorld) || safeWorld.includes('..')) throw new Error('Nome de mundo inválido.');
+    const source = path.join(game.instanceDir(profile), 'saves', safeWorld);
+    if (!fs.existsSync(source) || !fs.statSync(source).isDirectory()) throw new Error('O mundo selecionado não existe.');
+    const AdmZip = require('adm-zip');
+    const dir = path.join(backupRoot, profile.id.replace(/[^a-zA-Z0-9_-]/g, ''));
+    fs.mkdirSync(dir, { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const file = path.join(dir, safeWorld.replace(/[^a-zA-Z0-9_-]/g, '_') + '-' + stamp + '.zip');
+    const zip = new AdmZip();
+    zip.addLocalFolder(source, safeWorld);
+    zip.writeZip(file);
+    return { name: path.basename(file), path: file, size: fs.statSync(file).size };
+  });
+  handle('backup:open', () => {
+    fsSafeMkdir(backupRoot);
+    return shell.openPath(backupRoot);
   });
 
   // Java
