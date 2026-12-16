@@ -158,6 +158,11 @@ async function refreshAccount() {
     }
   }
 }
+$('#btn-themes').addEventListener('click', () => {
+  showTab('settings');
+  $('#theme-settings').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('#st-theme').focus();
+});
 $('#account').addEventListener('click', (e) => {
   e.stopPropagation();
   const menu = $('#account-menu');
