@@ -443,6 +443,26 @@ $$('[data-hub-query]').forEach((b) => b.addEventListener('click', () => {
   run(b, () => searchModLibrary(b.dataset.hubQuery));
 }));
 
+// ---------- temas visuais ----------
+const THEMES = ['gojo', 'midnight', 'crimson', 'emerald', 'light'];
+function applyTheme(theme) {
+  const selected = THEMES.includes(theme) ? theme : 'gojo';
+  document.body.dataset.theme = selected;
+  const picker = $('#st-theme');
+  if (picker) picker.value = selected;
+}
+$('#st-theme').addEventListener('change', async (e) => {
+  const theme = e.target.value;
+  applyTheme(theme);
+  try {
+    await call('settings:set', { theme });
+    settings.theme = theme;
+    setStatus('Tema aplicado e guardado.');
+  } catch (err) {
+    setStatus('Não foi possível guardar o tema: ' + err.message, true);
+  }
+});
+
 // ---------- configurações: RAM / Java ----------
 function bindRam() {
   const max = $('#st-ram-max'), min = $('#st-ram-min');
@@ -616,6 +636,7 @@ $$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
 (async function init() {
   try {
     settings = await call('settings:get');
+    applyTheme(settings.theme || 'gojo');
     $('#st-java').value = settings.javaPref;
     $('#data-dir').textContent = `Configurações e dados em: ${settings.dataDir}`;
     bindRam();
