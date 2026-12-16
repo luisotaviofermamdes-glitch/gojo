@@ -312,12 +312,15 @@ $('#btn-official').addEventListener('click', () => call('launcher:download').cat
 // ---------- skins oficiais do Minecraft Java ----------
 $('#btn-upload-skin').addEventListener('click', (e) => run(e.target, async () => {
   const account = await call('auth:status');
-  if (account.active?.type !== 'microsoft') {
-    throw new Error('Seleciona uma conta Microsoft com Minecraft Java no menu de contas antes de enviar a skin.');
-  }
   const result = await call('skin:upload', $('#skin-model').value);
   if (result && result.cancelled) return;
-  setStatus('Skin enviada para a conta ' + result.name + '. Abre novamente o Minecraft para atualizar a aparência.');
+  if (result.provider === 'microsoft') {
+    setStatus('Skin enviada para a conta Microsoft ' + result.name + '. Abre novamente o Minecraft para atualizar a aparência.');
+  } else if (result.provider === 'elyby') {
+    setStatus('A página oficial da Ely.by foi aberta. Envia a mesma skin nessa página e inicia o jogo com a conta Ely.by.');
+  } else {
+    setStatus('Skin guardada localmente para ' + result.name + '. Para aparecer no jogo, é necessário um mod de skins locais ou um servidor compatível.');
+  }
 }));
 
 // ---------- adicionar mod local (.jar) ----------
