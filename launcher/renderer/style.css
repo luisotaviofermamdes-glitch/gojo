@@ -181,3 +181,25 @@ body.java .bedrock-only { display: none !important; }
 .installed-mod-row .info{min-width:0}
 .installed-mod-row .info b{overflow-wrap:anywhere}
 @media(max-width:600px){.installed-mod-row{align-items:flex-start;flex-direction:column}}
+
+/* Temas selecionáveis do Gojo */
+body[data-theme="midnight"] {
+  --bg:#07111f; --side:#0b1a2c; --card:#10243a; --card2:#16304a; --line:#244461;
+  --text:#e7f4ff; --muted:#91aec7; --accent:#2389d8; --accent2:#72c7ff; --danger:#ff718c;
+}
+body[data-theme="crimson"] {
+  --bg:#16090d; --side:#210d14; --card:#2b111b; --card2:#381522; --line:#592338;
+  --text:#fff0f3; --muted:#c99aa8; --accent:#e43d62; --accent2:#ff91a8; --danger:#ff6b81;
+}
+body[data-theme="emerald"] {
+  --bg:#07140f; --side:#0b1d15; --card:#10291e; --card2:#173628; --line:#28533d;
+  --text:#e9fff2; --muted:#91b9a2; --accent:#19a66a; --accent2:#75e3ad; --danger:#ff7885;
+}
+body[data-theme="light"] {
+  --bg:#eef2f8; --side:#ffffff; --card:#ffffff; --card2:#f3f6fc; --line:#d5deeb;
+  --text:#172238; --muted:#63718a; --accent:#6550d8; --accent2:#7666d9; --danger:#d83e5b;
+}
+body[data-theme="light"] input, body[data-theme="light"] select { background:#f7f9fd; color:var(--text); }
+body[data-theme="light"] #tabs button:hover { background:#edf0fa; }
+body[data-theme="light"] .side-foot { background:linear-gradient(160deg,#ece9ff,#f7f5ff); }
+body[data-theme="light"] .skindex-open { background:#f0edff; color:var(--text); }
