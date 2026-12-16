@@ -217,7 +217,9 @@ async function refreshProfiles() {
   fillProfileSelect($('#hub-profile'));
   fillProfileSelect($('#upload-mod-profile'));
   fillProfileSelect($('#own-mod-profile'));
+  fillProfileSelect($('#backup-profile'));
   fillServers();
+  refreshBackupData().catch((e) => setStatus(e.message, true));
   const list = $('#profile-list');
   list.innerHTML = profiles.length ? '' : '<p class="hint">Nenhum perfil ainda.</p>';
   for (const p of profiles) {
@@ -657,6 +659,58 @@ $$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
   setTimeout(() => $('#' + b.dataset.scroll).scrollIntoView({ behavior: 'smooth' }), 60);
 }));
 
+// ---------- monitor e cópias de segurança ----------
+async function refreshPerformance() {
+  try {
+    const s = await call('system:stats');
+    $('#stat-cpu').textContent = s.cpuPercent + '%';
+    $('#stat-ram').textContent = (s.ramUsedMb / 1024).toFixed(1) + ' / ' + (s.ramTotalMb / 1024).toFixed(1) + ' GB';
+    $('#stat-ram-detail').textContent = Math.round((s.ramUsedMb / s.ramTotalMb) * 100) + '% da memória do sistema';
+    $('#stat-app-ram').textContent = s.appRamMb + ' MB';
+  } catch (e) {
+    $('#stat-cpu').textContent = '—';
+  }
+}
+
+async function refreshBackupData() {
+  const profileId = $('#backup-profile').value;
+  const worlds = $('#backup-world');
+  const list = $('#backup-list');
+  if (!profileId) {
+    worlds.innerHTML = '<option value="">(cria um perfil primeiro)</option>';
+    list.innerHTML = '<p class="hint">Cria um perfil para gerir as cópias.</p>';
+    return;
+  }
+  const [names, backups] = await Promise.all([
+    call('backup:worlds', profileId),
+    call('backup:list', profileId),
+  ]);
+  worlds.innerHTML = names.length
+    ? names.map((name) => '<option value="' + esc(name) + '">' + esc(name) + '</option>').join('')
+    : '<option value="">(nenhum mundo encontrado)</option>';
+  list.innerHTML = backups.length ? '' : '<p class="hint">Ainda não existem cópias deste perfil.</p>';
+  for (const backup of backups) {
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.innerHTML = '<div class="info"><b>' + esc(backup.name) + '</b><span>' + (backup.size / 1024 / 1024).toFixed(1) + ' MB</span></div>';
+    list.appendChild(row);
+  }
+}
+$('#backup-profile').addEventListener('change', () => refreshBackupData().catch((e) => setStatus(e.message, true)));
+$('#btn-backup-refresh').addEventListener('click', () => run($('#btn-backup-refresh'), refreshBackupData));
+$('#btn-backup-create').addEventListener('click', () => run($('#btn-backup-create'), async () => {
+  const profileId = $('#backup-profile').value;
+  const world = $('#backup-world').value;
+  if (!profileId || !world) throw new Error('Seleciona um perfil e um mundo.');
+  const result = await call('backup:create', profileId, world);
+  await refreshBackupData();
+  setStatus('Cópia de segurança criada: ' + result.name);
+}));
+$('#btn-backup-open').addEventListener('click', () => run($('#btn-backup-open'), async () => {
+  const err = await call('backup:open');
+  if (err) throw new Error(err);
+}));
+
 // ---------- início ----------
 (async function init() {
   try {
@@ -665,6 +719,8 @@ $$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
     $('#st-java').value = settings.javaPref;
     $('#data-dir').textContent = `Configurações e dados em: ${settings.dataDir}`;
     bindRam();
+    refreshPerformance();
+    setInterval(refreshPerformance, 2500);
     applyEdition(settings.edition);
     const localName = $('#settings-offline-name');
     if (localName) localName.value = settings.offlineUsername || 'GojoPlayer';
