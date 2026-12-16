@@ -154,6 +154,24 @@ function register(send) {
     return { name, profile: profile.name };
   });
 
+  // Lista os ficheiros .jar instalados no perfil selecionado.
+  handle('mod:list', (profileId) => {
+    const profile = config.get().profiles.find((p) => p.id === profileId);
+    if (!profile) throw new Error('Seleciona um perfil válido para ver os mods.');
+    const fs = require('fs');
+    const path = require('path');
+    const dir = path.join(game.instanceDir(profile), 'mods');
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.jar'))
+      .map((entry) => {
+        const full = path.join(dir, entry.name);
+        const stat = fs.statSync(full);
+        return { name: entry.name, size: stat.size, updatedAt: stat.mtimeMs };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+  });
+
   // Mods próprios criados para o Gojo
   handle('custom-mods:list', () => customMods.list());
   handle('custom-mods:install', (q) => customMods.install(q, send));
