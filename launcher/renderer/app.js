@@ -688,6 +688,10 @@ async function refreshBackupData() {
   worlds.innerHTML = names.length
     ? names.map((name) => '<option value="' + esc(name) + '">' + esc(name) + '</option>').join('')
     : '<option value="">(nenhum mundo encontrado)</option>';
+  const restoreSelect = $('#backup-restore-select');
+  restoreSelect.innerHTML = backups.length
+    ? backups.map((backup) => '<option value="' + esc(backup.name) + '">' + esc(backup.name) + ' (' + (backup.size / 1024 / 1024).toFixed(1) + ' MB)</option>').join('')
+    : '<option value="">(nenhuma cópia disponível)</option>';
   list.innerHTML = backups.length ? '' : '<p class="hint">Ainda não existem cópias deste perfil.</p>';
   for (const backup of backups) {
     const row = document.createElement('div');
@@ -710,6 +714,17 @@ $('#btn-backup-open').addEventListener('click', () => run($('#btn-backup-open'),
   const err = await call('backup:open');
   if (err) throw new Error(err);
 }));
+
+$('#btn-backup-restore').addEventListener('click', () => run($('#btn-backup-restore'), async () => {
+  const profileId = $('#backup-profile').value;
+  const backupName = $('#backup-restore-select').value;
+  if (!profileId || !backupName) throw new Error('Seleciona um perfil e uma cópia.');
+  if (!confirm('Restaurar "' + backupName + '"? O mundo atual será substituído. O Gojo criará uma cópia de segurança automática antes da substituição. Fecha o Minecraft antes de continuar.')) return;
+  const result = await call('backup:restore', profileId, backupName);
+  await refreshBackupData();
+  setStatus('Mundo restaurado: ' + result.world + '. Foi criada uma cópia do estado anterior.');
+}));
+
 
 // ---------- início ----------
 (async function init() {
