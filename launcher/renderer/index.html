@@ -19,6 +19,7 @@
       <button data-tab="profiles">Versões</button>
       <button data-tab="mods">Mods</button>
       <button data-tab="my-mods">Meus Mods</button>
+      <button data-tab="skins">Skins</button>
       <button data-tab="mods" data-scroll="catalog">Catálogo de Mods</button>
       <button data-tab="mods" data-md="modpack">Instalar Modpacks</button>
       <button data-tab="mod-library">Biblioteca de Mods</button>
@@ -142,6 +143,24 @@
           <label>Instalar no perfil <select id="own-mod-profile"></select></label>
         </div>
         <div id="own-mod-list" class="own-mod-grid"></div>
+      </section>
+
+      <!-- SKINS MINECRAFT JAVA -->
+      <section id="tab-skins" class="tab java-only">
+        <div class="card skin-hero">
+          <div class="skin-kicker">GOJO SKIN STUDIO</div>
+          <h2>Personalizar skin</h2>
+          <p class="hint">Envia uma skin PNG para o teu perfil oficial do Minecraft Java. A imagem deve ter 64×64 ou 64×32 pixels e até 10 MB.</p>
+          <div class="skin-preview"><div class="skin-preview-head">G</div><div class="skin-preview-body"></div><div class="skin-preview-legs"><i></i><i></i></div></div>
+          <label>Modelo do braço
+            <select id="skin-model">
+              <option value="classic">Clássico (Steve — braço largo)</option>
+              <option value="slim">Fino (Alex — braço estreito)</option>
+            </select>
+          </label>
+          <button id="btn-upload-skin" class="primary">＋ Escolher e enviar skin PNG</button>
+          <p class="hint">O envio altera a skin da conta Microsoft selecionada. Perfis Locais offline não podem publicar skins oficiais. A alteração pode demorar um pouco a aparecer no jogo.</p>
+        </div>
       </section>
 
       <!-- MODS -->
