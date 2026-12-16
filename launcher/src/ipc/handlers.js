@@ -1,4 +1,4 @@
-const { ipcMain, dialog, BrowserWindow } = require('electron');
+const { ipcMain, dialog, BrowserWindow, shell } = require('electron');
 const os = require('os');
 const config = require('../settings/config');
 const auth = require('../microsoft/auth');
@@ -65,7 +65,12 @@ function register(send) {
       filters: [{ name: 'Imagem PNG (64×64 ou 64×32)', extensions: ['png'] }],
     });
     if (picked.canceled || !picked.filePaths.length) return { cancelled: true };
-    return auth.uploadSkin(picked.filePaths[0], model);
+    const result = await auth.uploadSkin(picked.filePaths[0], model);
+    if (result.externalUrl) {
+      await shell.openExternal(result.externalUrl);
+      return { ...result, opened: true };
+    }
+    return result;
   });
 
   // Java
