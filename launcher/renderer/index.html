@@ -98,6 +98,27 @@
         </div>
 
         <div class="card">
+          <h2>Desempenho do PC</h2>
+          <div class="grid">
+            <div class="stat-tile"><b>CPU do Gojo</b><strong id="stat-cpu">—</strong><span class="hint">Uso aproximado do processo</span></div>
+            <div class="stat-tile"><b>RAM do Windows</b><strong id="stat-ram">—</strong><span class="hint" id="stat-ram-detail">Memória em uso</span></div>
+            <div class="stat-tile"><b>RAM do Gojo</b><strong id="stat-app-ram">—</strong><span class="hint">Memória usada pelo launcher</span></div>
+          </div>
+          <p class="hint">O monitor atualiza automaticamente. Os valores são informativos e não representam o FPS dentro do Minecraft.</p>
+        </div>
+        <div class="card">
+          <h2>Cópias de segurança dos mundos</h2>
+          <p class="hint">Cria um ficheiro ZIP dos mundos guardados no perfil selecionado. As cópias ficam na pasta de dados do Gojo.</p>
+          <label>Perfil <select id="backup-profile"></select></label>
+          <label>Mundo <select id="backup-world"></select></label>
+          <div class="row">
+            <button id="btn-backup-refresh">Atualizar mundos</button>
+            <button id="btn-backup-create" class="primary">Criar cópia ZIP</button>
+            <button id="btn-backup-open">Abrir pasta de cópias</button>
+          </div>
+          <div id="backup-list" class="list"><p class="hint">Seleciona um perfil e atualiza os mundos.</p></div>
+        </div>
+        <div class="card">
           <h2>Pacote de mods recomendado</h2>
           <p class="hint">Cria um perfil Fabric na versão mais recente com Fabric API, Sodium, Lithium, FerriteCore e Mod Menu.</p>
           <button id="btn-mods-pack" class="primary">Instalar pacote de mods</button>
@@ -342,7 +363,7 @@
         <progress id="bar" value="0" max="1" hidden></progress>
         <pre id="log" class="log" hidden></pre>
       </div>
-      <span class="ver">Gojo Launcher v0.6.0</span>
+      <span class="ver">Gojo Launcher v1.1.1</span>
     </footer>
   </div>
 </div>
