@@ -118,4 +118,32 @@ async function status(){
   return {mode:a.type,microsoft:!!xbox,offline:a.type==='offline',username:c.offlineUsername,active:{id:a.id,type:a.type,name:a.name},
     accounts:listAccounts().map(({id,type,name})=>({id,type,name}))};
 }
-module.exports={loginMicrosoft,loginElyby,logoutMicrosoft,getAuthorization,launchOptions,launchContext,status,createOfflineAuthorization,createOfflineAccount,selectAccount,removeAccount};
+
+async function uploadSkin(filePath, model='classic') {
+  const selected=activeAccount();
+  if(selected.type!=='microsoft') throw new Error('Para enviar uma skin oficial, seleciona primeiro uma conta Microsoft com Minecraft Java.');
+  if(!['classic','slim'].includes(model)) throw new Error('Modelo de skin inválido.');
+  const fs=require('fs');
+  const bytes=fs.readFileSync(filePath);
+  if(bytes.length<24 || bytes.length>10*1024*1024 || bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a') {
+    throw new Error('Escolhe uma imagem PNG válida com até 10 MB.');
+  }
+  const width=bytes.readUInt32BE(16), height=bytes.readUInt32BE(20);
+  if(width!==64 || ![32,64].includes(height)) throw new Error('A skin deve ter tamanho 64×64 ou 64×32 pixels.');
+  const {authorization}=await launchContext();
+  if(!authorization?.access_token) throw new Error('Não foi possível obter o token da conta Microsoft. Entra novamente.');
+  const form=new FormData();
+  form.append('variant',model);
+  form.append('file',new Blob([bytes],{type:'image/png'}), 'skin.png');
+  const response=await fetch('https://api.minecraftservices.com/minecraft/profile/skins',{
+    method:'PUT',headers:{Authorization:'Bearer '+authorization.access_token},body:form
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok) {
+    const message=result.errorMessage||result.error||'Falha ao enviar a skin ('+response.status+').';
+    throw new Error(message);
+  }
+  return {name:selected.name,variant:model};
+}
+
+module.exports={loginMicrosoft,loginElyby,logoutMicrosoft,getAuthorization,launchOptions,launchContext,status,createOfflineAuthorization,createOfflineAccount,selectAccount,removeAccount,uploadSkin};
