@@ -444,13 +444,18 @@ $$('[data-hub-query]').forEach((b) => b.addEventListener('click', () => {
 }));
 
 // ---------- temas visuais ----------
-const THEMES = ['gojo', 'midnight', 'crimson', 'emerald', 'light'];
+const THEMES = ['gojo', 'midnight', 'crimson', 'emerald', 'light', 'cosmos'];
 function applyTheme(theme) {
   const selected = THEMES.includes(theme) ? theme : 'gojo';
   document.body.dataset.theme = selected;
   const picker = $('#st-theme');
   if (picker) picker.value = selected;
 }
+$('#btn-theme-shortcut').addEventListener('click', () => {
+  showTab('settings');
+  $('#theme-settings').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('#st-theme').focus();
+});
 $('#st-theme').addEventListener('change', async (e) => {
   const theme = e.target.value;
   applyTheme(theme);
