@@ -11,6 +11,7 @@ const DEFAULTS = {
   accountMode: 'none',      // 'microsoft' (conta que possui o jogo) | 'none'
   ramMax: 4096,             // MB
   ramMin: 1024,             // MB
+  theme: 'roxo',
   javaPref: 'auto',         // 'auto' | '8' | '17' | '21'
   msToken: null,            // token de refresh (criptografado)
   profiles: [],             // { id, name, mc, loader, loaderVersion, customId }

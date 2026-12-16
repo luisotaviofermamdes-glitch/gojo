@@ -376,6 +376,13 @@ $$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
   setTimeout(() => $('#' + b.dataset.scroll).scrollIntoView({ behavior: 'smooth' }), 60);
 }));
 
+// ---------- tema ----------
+function applyTheme(name) { document.body.dataset.theme = name; }
+$('#st-theme').addEventListener('change', (e) => {
+  applyTheme(e.target.value);
+  call('settings:set', { theme: e.target.value }).catch((err) => setStatus(err.message, true));
+});
+
 // ---------- foto de perfil ----------
 async function refreshAvatar() {
   const src = await call('avatar:get').catch(() => null);
@@ -398,6 +405,8 @@ $$('[data-url]').forEach((b) => b.addEventListener('click', () => {
   try {
     settings = await call('settings:get');
     $('#st-java').value = settings.javaPref;
+    $('#st-theme').value = settings.theme || 'roxo';
+    applyTheme(settings.theme || 'roxo');
     $('#data-dir').textContent = `Configurações e dados em: ${settings.dataDir}`;
     bindRam();
     applyEdition(settings.edition);
