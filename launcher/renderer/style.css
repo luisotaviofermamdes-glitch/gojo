@@ -33,12 +33,12 @@ body[data-theme="claro"] {
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+body { background: linear-gradient(rgba(6, 8, 18, .82), rgba(6, 8, 18, .92)), url('assets/avatar-lua.png') center / cover fixed no-repeat var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
 
 .app { display: grid; grid-template-columns: 220px 1fr; height: 100vh; }
 
 /* Menu lateral */
-.side { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 18px 12px; }
+.side { background: color-mix(in srgb, var(--side) 80%, transparent); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 18px 12px; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
 .logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), var(--hero3)); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 20px; }
 .name b { display: block; font-size: 18px; }
@@ -80,7 +80,7 @@ body { background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", sy
 }
 
 /* Cartões e formulários */
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; }
+.card { background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; }
 h2 { margin: 0 0 12px; font-size: 17px; }
 h3 { margin: 14px 0 8px; font-size: 14px; color: var(--accent2); }
 label { display: block; color: var(--muted); margin-bottom: 12px; }
@@ -115,7 +115,7 @@ button.danger { color: var(--danger); }
 .list .item .info span { color: var(--muted); font-size: 12.5px; }
 
 /* Rodapé */
-.foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 20px; border-top: 1px solid var(--line); background: var(--side); }
+.foot { background: color-mix(in srgb, var(--side) 80%, transparent); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 20px; border-top: 1px solid var(--line); background: var(--side); }
 .foot > div { flex: 1; min-width: 0; }
 .ver { color: var(--accent2); font-weight: 600; white-space: nowrap; }
 progress { width: 100%; height: 6px; margin-top: 6px; accent-color: var(--accent); }
