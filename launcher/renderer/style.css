@@ -174,3 +174,10 @@ body.java .bedrock-only { display: none !important; }
 .skindex-open:hover{background:#30215a}
 .skindex-frame{display:block;width:100%;height:680px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:12px}
 @media(max-width:700px){.skindex-frame{height:560px}}
+
+/* Lista de mods instalados */
+.installed-mods-panel{margin-top:16px}
+.installed-mod-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.installed-mod-row .info{min-width:0}
+.installed-mod-row .info b{overflow-wrap:anywhere}
+@media(max-width:600px){.installed-mod-row{align-items:flex-start;flex-direction:column}}
