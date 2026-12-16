@@ -309,6 +309,17 @@ async function refreshOfficial() {
 }
 $('#btn-official').addEventListener('click', () => call('launcher:download').catch((e) => setStatus(e.message, true)));
 
+// ---------- skins oficiais do Minecraft Java ----------
+$('#btn-upload-skin').addEventListener('click', (e) => run(e.target, async () => {
+  const account = await call('auth:status');
+  if (account.active?.type !== 'microsoft') {
+    throw new Error('Seleciona uma conta Microsoft com Minecraft Java no menu de contas antes de enviar a skin.');
+  }
+  const result = await call('skin:upload', $('#skin-model').value);
+  if (result && result.cancelled) return;
+  setStatus('Skin enviada para a conta ' + result.name + '. Abre novamente o Minecraft para atualizar a aparência.');
+}));
+
 // ---------- adicionar mod local (.jar) ----------
 $('#btn-upload-mod').addEventListener('click', (e) => run(e.target, async () => {
   const profileId = $('#upload-mod-profile').value;
