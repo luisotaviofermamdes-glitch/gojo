@@ -203,3 +203,17 @@ body[data-theme="light"] input, body[data-theme="light"] select { background:#f7
 body[data-theme="light"] #tabs button:hover { background:#edf0fa; }
 body[data-theme="light"] .side-foot { background:linear-gradient(160deg,#ece9ff,#f7f5ff); }
 body[data-theme="light"] .skindex-open { background:#f0edff; color:var(--text); }
+
+/* Botão de acesso rápido aos temas */
+.theme-shortcut { margin-left:auto; border-color:var(--accent); background:var(--card); color:var(--accent2); font-weight:700; }
+.theme-shortcut:hover { background:var(--card2); }
+/* Tema Cosmos com a imagem enviada pelo utilizador */
+body[data-theme="cosmos"] {
+  --bg:#050912; --side:#080e1b; --card:rgba(9,15,29,.88); --card2:rgba(15,24,43,.92);
+  --line:#35445d; --text:#f1f5ff; --muted:#aab6cb; --accent:#8b9dcc; --accent2:#d7e2ff; --danger:#ff8195;
+  background-image:linear-gradient(rgba(2,6,16,.48),rgba(2,6,16,.70)),url("data:image/webp;base64,__IMAGE_DATA__");
+  background-size:cover; background-position:center; background-attachment:fixed;
+}
+body[data-theme="cosmos"] .side { background:rgba(5,9,18,.88); backdrop-filter:blur(14px); }
+body[data-theme="cosmos"] .hero { background:linear-gradient(110deg,rgba(8,14,28,.88),rgba(38,48,73,.72)); }
+body[data-theme="cosmos"] .card { background:rgba(9,15,29,.86); backdrop-filter:blur(12px); }
