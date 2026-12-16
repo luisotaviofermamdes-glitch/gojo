@@ -34,7 +34,7 @@ function register(send) {
     dataDir: config.ROOT,
   }));
   handle('settings:set', (patch) => {
-    const allowed = ['edition', 'ramMax', 'ramMin', 'javaPref', 'lastProfile', 'offlineUsername'];
+    const allowed = ['edition', 'ramMax', 'ramMin', 'javaPref', 'lastProfile', 'offlineUsername', 'theme'];
     const clean = {};
     for (const k of allowed) if (k in patch) clean[k] = patch[k];
     if ('accountMode' in patch && ['microsoft', 'offline', 'none'].includes(patch.accountMode)) clean.accountMode = patch.accountMode;
