@@ -1,4 +1,6 @@
-const { ipcMain } = require('electron');
+const { ipcMain, dialog } = require('electron');
+const fs = require('fs');
+const path = require('path');
 const os = require('os');
 const config = require('../settings/config');
 const auth = require('../microsoft/auth');
@@ -114,6 +116,29 @@ function register(send) {
   handle('bedrock:status', () => system.bedrockStatus());
   handle('bedrock:install', () => system.bedrockInstall());
   handle('bedrock:launch', () => system.bedrockLaunch());
+
+  // Foto de perfil escolhida pelo usuário (arquivo do computador, copiado para %APPDATA%\.gojo)
+  const AVATAR_MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+  const avatarFile = (ext) => path.join(config.ROOT, 'avatar' + ext);
+  handle('avatar:get', () => {
+    const ext = config.get().avatarExt;
+    if (!ext || !fs.existsSync(avatarFile(ext))) return null;
+    return `data:${AVATAR_MIME[ext]};base64,${fs.readFileSync(avatarFile(ext)).toString('base64')}`;
+  });
+  handle('avatar:choose', async () => {
+    const r = await dialog.showOpenDialog({
+      properties: ['openFile'],
+      filters: [{ name: 'Imagens', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+    });
+    if (r.canceled || !r.filePaths[0]) return null;
+    const src = r.filePaths[0];
+    const ext = path.extname(src).toLowerCase();
+    if (!AVATAR_MIME[ext]) throw new Error('Use uma imagem PNG, JPG ou WEBP.');
+    if (fs.statSync(src).size > 2 * 1024 * 1024) throw new Error('A imagem passa de 2 MB. Escolha uma menor.');
+    fs.copyFileSync(src, avatarFile(ext));
+    config.set({ avatarExt: ext });
+    return `data:${AVATAR_MIME[ext]};base64,${fs.readFileSync(src).toString('base64')}`;
+  });
 
   // Links oficiais (aba Downloads)
   handle('links:open', (url) => system.openLink(url));
