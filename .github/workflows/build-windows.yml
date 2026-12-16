@@ -34,8 +34,20 @@ jobs:
       - name: Rodar testes
         run: npm test
 
-      - name: Gerar instalador (.exe)
-        run: npm run dist
+      - name: Gerar instalador (.exe) com tentativas em caso de falha de download
+        shell: pwsh
+        run: |
+          $maxAttempts = 3
+          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+            Write-Host "Tentativa $attempt de $maxAttempts"
+            npm run dist
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            if ($attempt -lt $maxAttempts) {
+              Write-Host "A compilação falhou; a repetir após 20 segundos."
+              Start-Sleep -Seconds 20
+            }
+          }
+          exit 1
 
       - name: Enviar apenas o instalador EXE
         uses: actions/upload-artifact@v4
