@@ -217,3 +217,18 @@ body[data-theme="cosmos"] {
 body[data-theme="cosmos"] .side { background:rgba(5,9,18,.88); backdrop-filter:blur(14px); }
 body[data-theme="cosmos"] .hero { background:linear-gradient(110deg,rgba(8,14,28,.88),rgba(38,48,73,.72)); }
 body[data-theme="cosmos"] .card { background:rgba(9,15,29,.86); backdrop-filter:blur(12px); }
+
+/* Atalho rápido de temas no topo */
+.theme-shortcut { margin-left:auto; border:1px solid var(--accent); color:var(--accent2); background:var(--card); font-weight:700; }
+.theme-shortcut:hover { background:var(--card2); transform:translateY(-1px); }
+.account-wrap { margin-left:0 !important; }
+body[data-theme="cosmos"] {
+  --bg:#050811; --side:#080d18; --card:rgba(13,18,31,.94); --card2:#151c2d; --line:#283044;
+  --text:#f0f3ff; --muted:#a0a9bf; --accent:#9a9ba8; --accent2:#d5d9e8; --danger:#ff788b;
+  background-color:#050811;
+  background-image:radial-gradient(circle at 50% 40%,rgba(34,39,57,.22),transparent 30%),radial-gradient(ellipse at 18% 28%,rgba(92,88,111,.28),transparent 42%),radial-gradient(ellipse at 78% 72%,rgba(120,76,59,.18),transparent 45%),radial-gradient(1px 1px at 12% 18%,#fff 98%,transparent),radial-gradient(1px 1px at 72% 21%,#fff 98%,transparent),radial-gradient(1px 1px at 38% 76%,#fff 98%,transparent),radial-gradient(1px 1px at 88% 44%,#fff 98%,transparent);
+  background-size:auto,auto,auto,130px 110px,170px 140px,190px 160px,210px 180px;
+  background-attachment:fixed;
+}
+body[data-theme="cosmos"] .hero { background:linear-gradient(100deg,rgba(13,18,31,.92),rgba(40,42,59,.86)),radial-gradient(ellipse at 80% 20%,#8c8d9a55,transparent 55%); }
+body[data-theme="cosmos"] .card { background:rgba(13,18,31,.92); backdrop-filter:blur(8px); }
