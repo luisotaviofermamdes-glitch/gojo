@@ -145,6 +145,67 @@ function register(send) {
     fsSafeMkdir(backupRoot);
     return shell.openPath(backupRoot);
   });
+  handle('backup:restore', (profileId, backupName) => {
+    const profile = config.get().profiles.find((p) => p.id === profileId);
+    if (!profile) throw new Error('Perfil não encontrado.');
+    const fs = require('fs');
+    const path = require('path');
+    const AdmZip = require('adm-zip');
+    const safeProfile = String(profile.id).replace(/[^a-zA-Z0-9_-]/g, '');
+    const safeFile = String(backupName || '');
+    if (!safeFile || safeFile !== path.basename(safeFile) || !safeFile.toLowerCase().endsWith('.zip')) {
+      throw new Error('Nome de cópia inválido.');
+    }
+    const archivePath = path.join(backupRoot, safeProfile, safeFile);
+    if (!fs.existsSync(archivePath) || !fs.statSync(archivePath).isFile()) throw new Error('A cópia selecionada não existe.');
+    const zip = new AdmZip(archivePath);
+    const entries = zip.getEntries();
+    if (!entries.length) throw new Error('A cópia está vazia ou danificada.');
+    let worldName = null;
+    for (const entry of entries) {
+      const raw = String(entry.entryName || '');
+      if (!raw || raw.includes('\\') || raw.startsWith('/') || /^[A-Za-z]:/.test(raw)) throw new Error('A cópia contém caminhos inválidos.');
+      const parts = raw.split('/').filter(Boolean);
+      if (!parts.length || parts.some((part) => part === '.' || part === '..')) throw new Error('A cópia contém caminhos não permitidos.');
+      if (!worldName) worldName = parts[0];
+      if (parts[0] !== worldName) throw new Error('A cópia contém mais de um mundo.');
+    }
+    if (!worldName || worldName !== path.basename(worldName) || worldName.includes(':')) throw new Error('Nome de mundo inválido na cópia.');
+    const saves = path.join(game.instanceDir(profile), 'saves');
+    fs.mkdirSync(saves, { recursive: true });
+    const target = path.join(saves, worldName);
+    const stage = path.join(saves, '.gojo-restore-' + Date.now());
+    const previous = path.join(saves, '.gojo-previous-' + Date.now());
+    zip.extractAllTo(stage, false);
+    const stagedWorld = path.join(stage, worldName);
+    if (!fs.existsSync(stagedWorld) || !fs.statSync(stagedWorld).isDirectory()) {
+      fs.rmSync(stage, { recursive: true, force: true });
+      throw new Error('A cópia não contém uma pasta de mundo válida.');
+    }
+    let movedCurrent = false;
+    try {
+      if (fs.existsSync(target)) {
+        // Guarda automaticamente o mundo atual antes de o substituir.
+        const safetyDir = path.join(backupRoot, safeProfile);
+        fs.mkdirSync(safetyDir, { recursive: true });
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const safetyZip = new AdmZip();
+        safetyZip.addLocalFolder(target, worldName);
+        safetyZip.writeZip(path.join(safetyDir, worldName + '-antes-restauro-' + stamp + '.zip'));
+        fs.renameSync(target, previous);
+        movedCurrent = true;
+      }
+      fs.renameSync(stagedWorld, target);
+      fs.rmSync(previous, { recursive: true, force: true });
+      fs.rmSync(stage, { recursive: true, force: true });
+      return { world: worldName, safetyCopyCreated: movedCurrent };
+    } catch (err) {
+      if (movedCurrent && !fs.existsSync(target) && fs.existsSync(previous)) fs.renameSync(previous, target);
+      fs.rmSync(stage, { recursive: true, force: true });
+      throw new Error('Não foi possível restaurar. Fecha o Minecraft e tenta novamente. ' + (err.message || err));
+    }
+  });
+
 
   // Java
   handle('java:list', () => javaMgr.detect());
