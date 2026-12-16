@@ -10,7 +10,7 @@ const CHANNELS = new Set([
   'server:add', 'server:remove', 'loader:versions',
   'folder:open', 'launcher:check', 'launcher:download', 'clients:open',
   'bedrock:status', 'bedrock:install', 'bedrock:launch',
-  'system:stats', 'backup:worlds', 'backup:list', 'backup:create', 'backup:open',
+  'system:stats', 'backup:worlds', 'backup:list', 'backup:create', 'backup:open', 'backup:restore',
 ]);
 
 contextBridge.exposeInMainWorld('gojo', {
