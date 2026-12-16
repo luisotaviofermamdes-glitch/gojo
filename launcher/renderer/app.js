@@ -379,16 +379,12 @@ $$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
 // ---------- foto de perfil ----------
 async function refreshAvatar() {
   const src = await call('avatar:get').catch(() => null);
-  $('#avatar-img').hidden = !src;
-  if (src) $('#avatar-img').src = src;
-  $('#avatar-letter').hidden = !!src;
+  if (src) $('#avatar-img').src = src; // sem foto escolhida, fica a imagem padrão
 }
 $('#btn-avatar').addEventListener('click', (e) => run(e.target, async () => {
   const src = await call('avatar:choose');
   if (!src) return;
   $('#avatar-img').src = src;
-  $('#avatar-img').hidden = false;
-  $('#avatar-letter').hidden = true;
   setStatus('Foto de perfil atualizada.');
 }));
 
