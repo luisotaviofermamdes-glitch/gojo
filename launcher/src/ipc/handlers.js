@@ -57,6 +57,16 @@ function register(send) {
   handle('auth:select', (id) => auth.selectAccount(id));
   handle('auth:create-local', (username) => auth.createOfflineAccount(username));
   handle('auth:remove', (id) => auth.removeAccount(id));
+  handle('skin:upload', async (model) => {
+    const win = BrowserWindow.getAllWindows()[0];
+    const picked = await dialog.showOpenDialog(win, {
+      title: 'Escolher skin do Minecraft Java',
+      properties: ['openFile'],
+      filters: [{ name: 'Imagem PNG (64×64 ou 64×32)', extensions: ['png'] }],
+    });
+    if (picked.canceled || !picked.filePaths.length) return { cancelled: true };
+    return auth.uploadSkin(picked.filePaths[0], model);
+  });
 
   // Java
   handle('java:list', () => javaMgr.detect());
