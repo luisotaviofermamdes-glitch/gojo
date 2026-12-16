@@ -211,7 +211,7 @@ body[data-theme="light"] .skindex-open { background:#f0edff; color:var(--text); 
 body[data-theme="cosmos"] {
   --bg:#050912; --side:#080e1b; --card:rgba(9,15,29,.88); --card2:rgba(15,24,43,.92);
   --line:#35445d; --text:#f1f5ff; --muted:#aab6cb; --accent:#8b9dcc; --accent2:#d7e2ff; --danger:#ff8195;
-  background-image:linear-gradient(rgba(2,6,16,.48),rgba(2,6,16,.70)),url("data:image/webp;base64,__IMAGE_DATA__");
+  background-image:linear-gradient(rgba(2,6,16,.48),rgba(2,6,16,.70)),url("data:image/jpeg;base64,__PASTE_BASE64__");
   background-size:cover; background-position:center; background-attachment:fixed;
 }
 body[data-theme="cosmos"] .side { background:rgba(5,9,18,.88); backdrop-filter:blur(14px); }
