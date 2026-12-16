@@ -376,6 +376,22 @@ $$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
   setTimeout(() => $('#' + b.dataset.scroll).scrollIntoView({ behavior: 'smooth' }), 60);
 }));
 
+// ---------- foto de perfil ----------
+async function refreshAvatar() {
+  const src = await call('avatar:get').catch(() => null);
+  $('#avatar-img').hidden = !src;
+  if (src) $('#avatar-img').src = src;
+  $('#avatar-letter').hidden = !!src;
+}
+$('#btn-avatar').addEventListener('click', (e) => run(e.target, async () => {
+  const src = await call('avatar:choose');
+  if (!src) return;
+  $('#avatar-img').src = src;
+  $('#avatar-img').hidden = false;
+  $('#avatar-letter').hidden = true;
+  setStatus('Foto de perfil atualizada.');
+}));
+
 // ---------- downloads ----------
 $$('[data-url]').forEach((b) => b.addEventListener('click', () => {
   call('links:open', b.dataset.url).catch((e) => setStatus(e.message, true));
@@ -390,6 +406,7 @@ $$('[data-url]').forEach((b) => b.addEventListener('click', () => {
     bindRam();
     applyEdition(settings.edition);
     await refreshAccount();
+    await refreshAvatar();
     await refreshProfiles();
     renderCatalog();
     refreshOfficial();
