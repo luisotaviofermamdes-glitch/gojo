@@ -20,6 +20,11 @@ body[data-theme="vermelho"] {
   --text: #fdeef0; --muted: #c69aa2; --accent: #d6334a; --accent-hi: #ea4a61; --accent2: #ffb3bd;
   --hero1: #4a0f1c; --hero2: #c42c45; --hero3: #2a0710; --hero-text: #ffe1e6; --hero-span: #ffc2cc;
 }
+body[data-theme="noite"] {
+  --bg: #060a18; --side: #0a1028; --card: #0f1838; --card2: #15204a; --line: #22306a;
+  --text: #eaf0ff; --muted: #8fa0d0; --accent: #4f7bff; --accent-hi: #6f95ff; --accent2: #9fd0ff;
+  --hero1: #0b1a4a; --hero2: #3b5bdb; --hero3: #1a1f5a; --hero-text: #d9e6ff; --hero-span: #bfe0ff;
+}
 body[data-theme="claro"] {
   --bg: #f4f2fb; --side: #ffffff; --card: #ffffff; --card2: #f1eefb; --line: #dcd6f0;
   --text: #1d1638; --muted: #5f5a7a; --accent: #6a3ff0; --accent-hi: #7d55f5; --accent2: #4a2bb8;
