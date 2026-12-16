@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self'; frame-src https://www.minecraftskins.com https://minecraftskins.com">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gojo Launcher</title>
   <link rel="stylesheet" href="style.css">
@@ -160,6 +160,14 @@
           </label>
           <button id="btn-upload-skin" class="primary">＋ Escolher e enviar skin PNG</button>
           <p class="hint">O envio altera a skin da conta Microsoft selecionada. Perfis Locais offline não podem publicar skins oficiais. A alteração pode demorar um pouco a aparecer no jogo.</p>
+        </div>
+        <div class="card skindex-card">
+          <div class="skindex-heading">
+            <div><div class="skin-kicker">CATÁLOGO EXTERNO</div><h2>The Skindex</h2><p class="hint">Explora skins da comunidade. Escolhe uma skin, descarrega o PNG no Skindex e depois usa o botão acima para a enviar para a tua conta Microsoft.</p></div>
+            <a class="skindex-open" href="https://www.minecraftskins.com/" target="_blank" rel="noopener noreferrer">Abrir em nova janela ↗</a>
+          </div>
+          <iframe id="skindex-frame" class="skindex-frame" src="https://www.minecraftskins.com/" title="The Skindex - catálogo de skins Minecraft" loading="lazy" referrerpolicy="no-referrer"></iframe>
+          <p class="hint">O The Skindex é um site independente, não oficial da Mojang/Microsoft. O catálogo pode não permitir incorporação em algumas versões; nesse caso, usa “Abrir em nova janela”.</p>
         </div>
       </section>
 
