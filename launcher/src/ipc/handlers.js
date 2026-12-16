@@ -172,6 +172,20 @@ function register(send) {
       .sort((a, b) => a.name.localeCompare(b.name));
   });
 
+  // Remover apenas um ficheiro JAR do diretório de mods do perfil selecionado.
+  handle('mod:remove', (profileId, fileName) => {
+    const profile = config.get().profiles.find((p) => p.id === profileId);
+    if (!profile) throw new Error('Perfil não encontrado.');
+    const fs = require('fs');
+    const path = require('path');
+    const safeName = path.basename(String(fileName || ''));
+    if (safeName !== fileName || !safeName.toLowerCase().endsWith('.jar')) throw new Error('Nome de mod inválido.');
+    const target = path.join(game.instanceDir(profile), 'mods', safeName);
+    if (!fs.existsSync(target) || !fs.statSync(target).isFile()) throw new Error('Este mod não existe no perfil.');
+    fs.unlinkSync(target);
+    return true;
+  });
+
   // Mods próprios criados para o Gojo
   handle('custom-mods:list', () => customMods.list());
   handle('custom-mods:install', (q) => customMods.install(q, send));
