@@ -64,7 +64,7 @@ async function installMeteor({ profileId }, send) {
   if (profile.mc !== '26.3') throw new Error('O Meteor Client 26.3-59 só funciona no Minecraft 26.3.');
   if (profile.loader !== 'fabric') throw new Error('O Meteor Client precisa de um perfil Fabric.');
   const loaderVersion = String(profile.loaderVersion || '');
-  const match = loaderVersion.match(/(\\d+)\\.(\\d+)\\.(\\d+)/);
+  const match = loaderVersion.match(/(\d+)\.(\d+)\.(\d+)/);
   if (!match) throw new Error('Não foi possível identificar a versão do Fabric Loader.');
   const nums = match.slice(1).map(Number);
   const supported = nums[0] > 0 || (nums[0] === 0 && (nums[1] > 19 || (nums[1] === 19 && nums[2] >= 5)));
