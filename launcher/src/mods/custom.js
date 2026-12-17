@@ -65,11 +65,10 @@ async function installMeteor({ profileId }, send) {
   if (profile.loader !== 'fabric') throw new Error('O Meteor Client precisa de um perfil Fabric.');
   const loaderVersion = String(profile.loaderVersion || '');
   const match = loaderVersion.match(/(\\d+)\\.(\\d+)\\.(\\d+)/);
-  if (!match) {
-    const nums = match ? match.slice(1).map(Number) : [];
-    const ok = nums.length === 3 && (nums[0] > 0 || (nums[0] === 0 && (nums[1] > 19 || (nums[1] === 19 && nums[2] >= 5))));
-    if (!ok) throw new Error('Atualiza o Fabric Loader para a versão 0.19.5 ou superior.');
-  }
+  if (!match) throw new Error('Não foi possível identificar a versão do Fabric Loader.');
+  const nums = match.slice(1).map(Number);
+  const supported = nums[0] > 0 || (nums[0] === 0 && (nums[1] > 19 || (nums[1] === 19 && nums[2] >= 5)));
+  if (!supported) throw new Error('Atualiza o Fabric Loader para a versão 0.19.5 ou superior.');
   const targetDir = path.join(game.instanceDir(profile), 'mods');
   fs.mkdirSync(targetDir, { recursive: true });
   const file = 'meteor-client-26.3-59.jar';
