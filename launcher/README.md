@@ -1,6 +1,6 @@
 # Gojo Launcher
 
-Launcher de Minecraft para PC (Electron). Versão **0.6.0**. Estrutura e fluxo em [docs/architecture.md](docs/architecture.md).
+Launcher de Minecraft para PC (Electron). Versão **1.3.3** (conforme `package.json`). Estrutura e fluxo em [docs/architecture.md](docs/architecture.md).
 
 ## Recursos
 
