@@ -7,6 +7,16 @@ const http = require('../downloads/http');
 
 const OWN_MODS = [
   {
+    id: 'meteor-client',
+    name: 'Meteor Client',
+    version: '26.3-59',
+    file: 'meteor-client-26.3-59.jar',
+    minecraft: '26.3',
+    loader: 'fabric',
+    description: 'Cliente de utilidades Meteor para Minecraft 26.3. Requer Java 25 e Fabric Loader 0.19.5 ou superior.',
+    author: 'Meteor Development',
+  },
+  {
     id: 'autotool',
     name: 'AutoTool',
     version: '1.0.0',
@@ -29,6 +39,7 @@ async function install({ modId, profileId }, send) {
   if (!mod) throw new Error('Mod próprio não encontrado.');
   const profile = config.get().profiles.find((item) => item.id === profileId);
   if (!profile) throw new Error('Seleciona um perfil válido.');
+  if (mod.id === 'meteor-client') return installMeteor({ profileId }, send);
   if (profile.loader !== mod.loader) throw new Error('O AutoTool precisa de um perfil Fabric.');
   if (profile.mc !== mod.minecraft) throw new Error('O AutoTool é compatível com Minecraft 1.21.11. Cria um perfil Fabric nessa versão.');
   const targetDir = path.join(game.instanceDir(profile), 'mods');
