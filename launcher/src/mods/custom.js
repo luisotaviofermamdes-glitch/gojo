@@ -3,6 +3,7 @@ const path = require('path');
 const config = require('../settings/config');
 const game = require('../play/launch');
 const modrinth = require('./modrinth');
+const http = require('../downloads/http');
 
 const OWN_MODS = [
   {
@@ -45,4 +46,32 @@ async function install({ modId, profileId }, send) {
   return { name: mod.name, profile: profile.name };
 }
 
-module.exports = { list, install };
+
+async function installMeteor({ profileId }, send) {
+  const profile = config.get().profiles.find((item) => item.id === profileId);
+  if (!profile) throw new Error('Seleciona um perfil válido.');
+  if (profile.mc !== '26.3') throw new Error('O Meteor Client 26.3-59 só funciona no Minecraft 26.3.');
+  if (profile.loader !== 'fabric') throw new Error('O Meteor Client precisa de um perfil Fabric.');
+  const loaderVersion = String(profile.loaderVersion || '');
+  const match = loaderVersion.match(/(\\d+)\\.(\\d+)\\.(\\d+)/);
+  if (!match || [Number(match[1]), Number(match[2]), Number(match[3])].join('.') < '0.19.5') {
+    const nums = match ? match.slice(1).map(Number) : [];
+    const ok = nums.length === 3 && (nums[0] > 0 || (nums[0] === 0 && (nums[1] > 19 || (nums[1] === 19 && nums[2] >= 5))));
+    if (!ok) throw new Error('Atualiza o Fabric Loader para a versão 0.19.5 ou superior.');
+  }
+  const targetDir = path.join(game.instanceDir(profile), 'mods');
+  fs.mkdirSync(targetDir, { recursive: true });
+  const file = 'meteor-client-26.3-59.jar';
+  const destination = path.join(targetDir, file);
+  if (fs.existsSync(destination)) throw new Error('O Meteor Client já está instalado neste perfil.');
+  send({ text: 'A transferir Meteor Client 26.3-59…' });
+  await http.download(
+    'https://raw.githubusercontent.com/chukfinley/meteor-archive/main/meteor-client/meteor-client-26.3-59.jar',
+    destination,
+    '9be0f3f5c87affd4611c23c2a6c1f78b2ec9185a'
+  );
+  send({ text: 'Meteor Client instalado no perfil ' + profile.name + '.', done: true });
+  return { name: 'Meteor Client 26.3-59', profile: profile.name };
+}
+
+module.exports = { list, install, installMeteor };
