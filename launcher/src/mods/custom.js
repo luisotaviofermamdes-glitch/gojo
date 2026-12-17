@@ -65,7 +65,7 @@ async function installMeteor({ profileId }, send) {
   if (profile.loader !== 'fabric') throw new Error('O Meteor Client precisa de um perfil Fabric.');
   const loaderVersion = String(profile.loaderVersion || '');
   const match = loaderVersion.match(/(\\d+)\\.(\\d+)\\.(\\d+)/);
-  if (!match || [Number(match[1]), Number(match[2]), Number(match[3])].join('.') < '0.19.5') {
+  if (!match) {
     const nums = match ? match.slice(1).map(Number) : [];
     const ok = nums.length === 3 && (nums[0] > 0 || (nums[0] === 0 && (nums[1] > 19 || (nums[1] === 19 && nums[2] >= 5))));
     if (!ok) throw new Error('Atualiza o Fabric Loader para a versão 0.19.5 ou superior.');
