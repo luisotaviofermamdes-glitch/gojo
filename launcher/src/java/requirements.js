@@ -24,4 +24,15 @@ function requiredMajor(mc) {
   return 21;
 }
 
-module.exports = { requiredMajor };
+
+function selectedMajor(mc, preference = 'auto') {
+  const minimum = requiredMajor(mc);
+  if (preference === 'auto') return minimum;
+  const preferred = Number(preference);
+  if (!Number.isInteger(preferred) || preferred < 8) return minimum;
+  // Uma preferência manual nunca pode ficar abaixo do Java exigido pelo Minecraft.
+  return Math.max(minimum, preferred);
+}
+
+module.exports = { requiredMajor, selectedMajor };
+
