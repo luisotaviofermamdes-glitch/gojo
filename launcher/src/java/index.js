@@ -9,7 +9,7 @@ const { download } = require('../downloads/http');
 const isWin = process.platform === 'win32';
 const exe = isWin ? 'java.exe' : 'java';
 
-const { requiredMajor } = require('./requirements');
+const { selectedMajor } = require('./requirements');
 
 function probe(javaPath) {
   return new Promise((resolve) => {
@@ -86,9 +86,9 @@ async function install(major, send = () => {}) {
 // Escolhe o Java para um perfil: respeita a preferência do usuário
 async function resolve(mc, send) {
   const pref = config.get().javaPref;
-  const want = pref === 'auto' ? requiredMajor(mc) : Number(pref);
+  const want = selectedMajor(mc, pref);
   const list = await detectCached();
-  let hit = list.find((j) => j.major === want) || (pref === 'auto' ? list.find((j) => j.major > want) : null);
+  let hit = list.find((j) => j.major === want) || list.find((j) => j.major > want);
   if (!hit) hit = await install(want, send);
   return hit;
 }
