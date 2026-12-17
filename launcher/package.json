@@ -1,6 +1,6 @@
 {
   "name": "gojo-launcher",
-  "version": "1.3.3",
+  "version": "1.4.4",
   "description": "Gojo Launcher - launcher de Minecraft Java e Bedrock para PC",
   "main": "src/main.js",
   "scripts": {
