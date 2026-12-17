@@ -9,7 +9,7 @@ const { download } = require('../downloads/http');
 const isWin = process.platform === 'win32';
 const exe = isWin ? 'java.exe' : 'java';
 
-const { selectedMajor } = require('./requirements');
+const { requiredMajor, selectedMajor } = require('./requirements');
 
 function probe(javaPath) {
   return new Promise((resolve) => {
