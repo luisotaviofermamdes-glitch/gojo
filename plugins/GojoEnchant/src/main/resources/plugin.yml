@@ -1,0 +1,15 @@
+name: GojoEnchant
+version: 1.0.0
+main: net.gojocraft.gojoenchant.GojoEnchant
+api-version: '1.21'
+author: GojoCraft
+description: Enchantments vanilla at level 1000, including incompatible combinations.
+commands:
+  gojoenchant:
+    description: Applies vanilla enchantments to the held item.
+    usage: /gojoenchant <all|enchantment> <level>
+    permission: gojoenchant.admin
+permissions:
+  gojoenchant.admin:
+    description: Allows use of GojoEnchant commands.
+    default: op
