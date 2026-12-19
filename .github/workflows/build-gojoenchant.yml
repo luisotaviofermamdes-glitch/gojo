@@ -23,14 +23,14 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.3'
+      # GitHub-hosted Ubuntu runners already include Gradle.
+      # Avoid pinning a Gradle release that may not exist yet.
+      - name: Show Gradle version
+        run: gradle --version
 
       - name: Build plugin
         working-directory: plugins/GojoEnchant
-        run: gradle clean build
+        run: gradle clean build --no-daemon
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
