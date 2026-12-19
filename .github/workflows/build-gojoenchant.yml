@@ -1,0 +1,41 @@
+name: Build GojoEnchant
+
+on:
+  push:
+    paths:
+      - 'plugins/GojoEnchant/**'
+      - '.github/workflows/build-gojoenchant.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3'
+
+      - name: Build plugin
+        working-directory: plugins/GojoEnchant
+        run: gradle clean build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: GojoEnchant-Paper-26.3
+          path: plugins/GojoEnchant/build/libs/GojoEnchant-*.jar
+          if-no-files-found: error
+          retention-days: 30
