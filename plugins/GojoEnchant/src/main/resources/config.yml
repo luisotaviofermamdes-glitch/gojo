@@ -1,3 +1,11 @@
 max-level: 1000
 enchanting-table-level: 1000
 allow-incompatible: true
+
+# Resource pack com o modelo 3D da Mesa GojoEnchant.
+# Substitui pelo link HTTPS direto para o ZIP.
+resource-pack:
+  url: "COLOCA_AQUI_O_LINK_DIRETO_DO_RESOURCE_PACK"
+  sha1: ""
+  required: false
+  prompt: "O GojoCraft usa este pacote para mostrar a mesa GojoEnchant em 3D."
