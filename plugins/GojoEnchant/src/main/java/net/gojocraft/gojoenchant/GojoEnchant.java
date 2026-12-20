@@ -23,6 +23,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -44,6 +45,7 @@ public final class GojoEnchant extends JavaPlugin implements Listener {
         tableKey = new NamespacedKey(this, "special_table");
         guiKey = new NamespacedKey(this, "special_gui");
         getServer().getPluginManager().registerEvents(this, this);
+        registerRecipes();
         getLogger().info("GojoEnchant ativo. Nível máximo: " + maxLevel);
     }
 
@@ -58,12 +60,7 @@ public final class GojoEnchant extends JavaPlugin implements Listener {
                 sender.sendMessage("§cSó um jogador pode receber a mesa.");
                 return true;
             }
-            ItemStack table = new ItemStack(Material.ENCHANTING_TABLE);
-            ItemMeta meta = table.getItemMeta();
-            meta.setDisplayName("§5§lMesa GojoEnchant");
-            meta.setLore(List.of("§7Mesa especial do GojoCraft", "§dClique direito para abrir", "§8Só funciona com este plugin"));
-            meta.getPersistentDataContainer().set(tableKey, PersistentDataType.BYTE, (byte) 1);
-            table.setItemMeta(meta);
+            ItemStack table = createTableItem();
             player.getInventory().addItem(table).values().forEach(left ->
                 player.getWorld().dropItemNaturally(player.getLocation(), left));
             player.sendMessage("§aRecebeste a Mesa GojoEnchant.");
@@ -132,6 +129,57 @@ public final class GojoEnchant extends JavaPlugin implements Listener {
         return true;
     }
 
+
+
+    private ItemStack createTableItem() {
+        ItemStack table = new ItemStack(Material.ENCHANTING_TABLE);
+        ItemMeta meta = table.getItemMeta();
+        meta.setDisplayName("§5§lMesa GojoEnchant");
+        meta.setLore(List.of("§7Mesa especial do GojoCraft", "§dClique direito para abrir", "§8Receita: obsidiana, diamantes e livro"));
+        meta.getPersistentDataContainer().set(tableKey, PersistentDataType.BYTE, (byte) 1);
+        table.setItemMeta(meta);
+        return table;
+    }
+
+    private void registerRecipes() {
+        ShapedRecipe tableRecipe = new ShapedRecipe(new NamespacedKey(this, "gojo_table"), createTableItem());
+        tableRecipe.shape("OBO", "DCD", "OEO");
+        tableRecipe.setIngredient('O', Material.OBSIDIAN);
+        tableRecipe.setIngredient('B', Material.BOOK);
+        tableRecipe.setIngredient('D', Material.DIAMOND);
+        tableRecipe.setIngredient('C', Material.ENCHANTING_TABLE);
+        tableRecipe.setIngredient('E', Material.ENDER_EYE);
+        getServer().addRecipe(tableRecipe);
+
+        addBookRecipe("warrior_book", "guerreiro", Material.IRON_SWORD,
+            new String[]{"minecraft:sharpness", "minecraft:knockback", "minecraft:fire_aspect"});
+        addBookRecipe("guardian_book", "guardiao", Material.SHIELD,
+            new String[]{"minecraft:protection", "minecraft:unbreaking", "minecraft:mending"});
+        addBookRecipe("miner_book", "minerador", Material.DIAMOND_PICKAXE,
+            new String[]{"minecraft:efficiency", "minecraft:fortune", "minecraft:unbreaking"});
+        addBookRecipe("archer_book", "arqueiro", Material.BOW,
+            new String[]{"minecraft:power", "minecraft:punch", "minecraft:flame", "minecraft:infinity"});
+        addBookRecipe("supreme_book", "supremo", Material.NETHER_STAR, new String[]{"ALL"});
+    }
+
+    private void addBookRecipe(String keyName, String bookName, Material center, String[] enchantments) {
+        ItemStack result = createBook(bookDisplayName(bookName), "§7Livro especial GojoCraft", enchantments);
+        ShapedRecipe recipe = new ShapedRecipe(new NamespacedKey(this, keyName), result);
+        recipe.shape(" A ", "ABA", " A ");
+        recipe.setIngredient('A', Material.AMETHYST_SHARD);
+        recipe.setIngredient('B', center);
+        getServer().addRecipe(recipe);
+    }
+
+    private String bookDisplayName(String name) {
+        return switch (name) {
+            case "guerreiro" -> "§6§lLivro do Guerreiro";
+            case "guardiao" -> "§b§lLivro do Guardião";
+            case "minerador" -> "§a§lLivro do Minerador";
+            case "arqueiro" -> "§d§lLivro do Arqueiro";
+            default -> "§5§lLivro Supremo Gojo";
+        };
+    }
 
     private void giveSpecialBooks(Player player, String requested) {
         List<ItemStack> books = new ArrayList<>();
