@@ -25,7 +25,7 @@ import org.bukkit.entity.Interaction;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.inventory.ItemDisplayTransform;
+import org.bukkit.entity.ItemDisplay.ItemDisplayTransform;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
