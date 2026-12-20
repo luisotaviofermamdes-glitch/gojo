@@ -69,6 +69,22 @@ public final class GojoEnchant extends JavaPlugin implements Listener {
             player.sendMessage("§aRecebeste a Mesa GojoEnchant.");
             return true;
         }
+        if (args.length == 1 && args[0].equalsIgnoreCase("books")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("§cSó um jogador pode receber os livros.");
+                return true;
+            }
+            giveSpecialBooks(player, null);
+            return true;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("book")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("§cSó um jogador pode receber livros.");
+                return true;
+            }
+            giveSpecialBooks(player, args[1]);
+            return true;
+        }
         if (args.length == 1 && args[0].equalsIgnoreCase("list")) {
             List<String> names = new ArrayList<>();
             for (Enchantment enchantment : Registry.ENCHANTMENT) names.add(enchantment.getKey().toString());
@@ -76,7 +92,7 @@ public final class GojoEnchant extends JavaPlugin implements Listener {
             return true;
         }
         if (args.length < 2) {
-            sender.sendMessage("§eUsa: /gojoenchant table | list | <all|minecraft:nome> <nível>");
+            sender.sendMessage("§eUsa: /gojoenchant table | books | book <nome> | list | <all|minecraft:nome> <nível>");
             return true;
         }
         int level;
@@ -114,6 +130,61 @@ public final class GojoEnchant extends JavaPlugin implements Listener {
         item.setItemMeta(meta);
         sender.sendMessage("§aGojoEnchant: " + applied + " encantamento(s), nível " + level + ".");
         return true;
+    }
+
+
+    private void giveSpecialBooks(Player player, String requested) {
+        List<ItemStack> books = new ArrayList<>();
+        books.add(createBook("§6§lLivro do Guerreiro", "§7Força para combate corpo a corpo",
+            new String[]{"minecraft:sharpness", "minecraft:knockback", "minecraft:fire_aspect"}));
+        books.add(createBook("§b§lLivro do Guardião", "§7Proteção para armaduras",
+            new String[]{"minecraft:protection", "minecraft:unbreaking", "minecraft:mending"}));
+        books.add(createBook("§a§lLivro do Minerador", "§7Eficiência para ferramentas",
+            new String[]{"minecraft:efficiency", "minecraft:fortune", "minecraft:unbreaking"}));
+        books.add(createBook("§d§lLivro do Arqueiro", "§7Poder para arcos",
+            new String[]{"minecraft:power", "minecraft:punch", "minecraft:flame", "minecraft:infinity"}));
+        books.add(createBook("§5§lLivro Supremo Gojo", "§7Todos os encantamentos registados",
+            new String[]{"ALL"}));
+        if (requested != null) {
+            String wanted = requested.toLowerCase(Locale.ROOT);
+            String[] names = {"guerreiro", "guardiao", "minerador", "arqueiro", "supremo"};
+            int index = -1;
+            for (int i = 0; i < names.length; i++) if (names[i].equals(wanted)) index = i;
+            if (index < 0) {
+                player.sendMessage("§cLivro desconhecido. Usa: guerreiro, guardiao, minerador, arqueiro ou supremo.");
+                return;
+            }
+            ItemStack selected = books.get(index);
+            player.getInventory().addItem(selected).values().forEach(left ->
+                player.getWorld().dropItemNaturally(player.getLocation(), left));
+            player.sendMessage("§aRecebeste o " + selected.getItemMeta().getDisplayName() + "§a.");
+            return;
+        }
+        for (ItemStack book : books) {
+            player.getInventory().addItem(book).values().forEach(left ->
+                player.getWorld().dropItemNaturally(player.getLocation(), left));
+        }
+        player.sendMessage("§aRecebeste os 5 livros especiais Gojo!");
+    }
+
+    private ItemStack createBook(String name, String description, String[] enchantmentKeys) {
+        ItemStack item = new ItemStack(Material.ENCHANTED_BOOK);
+        EnchantmentStorageMeta meta = (EnchantmentStorageMeta) item.getItemMeta();
+        meta.setDisplayName(name);
+        meta.setLore(List.of(description, "§8Livro especial GojoCraft", "§eNível: " + maxLevel));
+        if (enchantmentKeys.length == 1 && enchantmentKeys[0].equals("ALL")) {
+            for (Enchantment enchantment : Registry.ENCHANTMENT) {
+                meta.addStoredEnchant(enchantment, maxLevel, true);
+            }
+        } else {
+            for (String keyText : enchantmentKeys) {
+                NamespacedKey key = NamespacedKey.fromString(keyText);
+                Enchantment enchantment = key == null ? null : Registry.ENCHANTMENT.get(key);
+                if (enchantment != null) meta.addStoredEnchant(enchantment, maxLevel, true);
+            }
+        }
+        item.setItemMeta(meta);
+        return item;
     }
 
     private boolean apply(ItemMeta meta, Enchantment enchantment, int level) {
