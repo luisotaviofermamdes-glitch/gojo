@@ -1,5 +1,5 @@
 name: GojoEnchant
-version: 1.1.0
+version: 1.2.0
 main: net.gojocraft.gojoenchant.GojoEnchant
 api-version: '26.3'
 author: GojoCraft
@@ -7,7 +7,7 @@ description: Encantamentos até nível 1000 e mesa especial exclusiva.
 commands:
   gojoenchant:
     description: Gestão do GojoEnchant e entrega da mesa especial.
-    usage: /gojoenchant <table|list|all|minecraft:enchantment> [level]
+    usage: /gojoenchant <table|books|book|list|all|minecraft:enchantment> [level]
     permission: gojoenchant.admin
 permissions:
   gojoenchant.admin:
