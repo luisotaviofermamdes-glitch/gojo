@@ -20,6 +20,7 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -118,6 +119,26 @@ public final class GojoEnchant extends JavaPlugin implements Listener {
     private boolean apply(ItemMeta meta, Enchantment enchantment, int level) {
         if (meta instanceof EnchantmentStorageMeta book) return book.addStoredEnchant(enchantment, level, true);
         return meta.addEnchant(enchantment, level, true);
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        String packUrl = getConfig().getString("resource-pack.url", "").trim();
+        if (packUrl.isEmpty() || packUrl.equalsIgnoreCase("COLOCA_AQUI_O_LINK_DIRETO_DO_RESOURCE_PACK")) return;
+        String hash = getConfig().getString("resource-pack.sha1", "").trim();
+        try {
+            if (hash.matches("(?i)[0-9a-f]{40}")) {
+                event.getPlayer().setResourcePack(packUrl, java.util.HexFormat.of().parseHex(hash),
+                    getConfig().getString("resource-pack.prompt", "O GojoCraft usa este pacote para mostrar a mesa 3D."),
+                    getConfig().getBoolean("resource-pack.required", false));
+            } else {
+                event.getPlayer().setResourcePack(packUrl,
+                    getConfig().getString("resource-pack.prompt", "O GojoCraft usa este pacote para mostrar a mesa 3D."),
+                    getConfig().getBoolean("resource-pack.required", false));
+            }
+        } catch (IllegalArgumentException ex) {
+            getLogger().warning("URL ou SHA-1 do Resource Pack inválido: " + ex.getMessage());
+        }
     }
 
     @EventHandler
