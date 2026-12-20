@@ -5,7 +5,7 @@ allow-incompatible: true
 # Resource pack com o modelo 3D da Mesa GojoEnchant.
 # Substitui pelo link HTTPS direto para o ZIP.
 resource-pack:
-  url: "COLOCA_AQUI_O_LINK_DIRETO_DO_RESOURCE_PACK"
-  sha1: ""
+  url: "https://gojo-launcher.hatchable.site/downloads/GojoEnchant-ResourcePack.zip"
+  sha1: "a63d11960f2d369d7d741b18c1bd365cf33b06fd"
   required: false
   prompt: "O GojoCraft usa este pacote para mostrar a mesa GojoEnchant em 3D."
