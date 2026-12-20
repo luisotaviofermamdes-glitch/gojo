@@ -2,10 +2,10 @@ max-level: 1000
 enchanting-table-level: 1000
 allow-incompatible: true
 
-# Resource pack com o modelo 3D da Mesa GojoEnchant.
-# Substitui pelo link HTTPS direto para o ZIP.
+# O plugin extrai o pacote 3D para plugins/GojoEnchant/GojoEnchant-ResourcePack.zip.
+# Para enviar automaticamente aos jogadores, hospeda esse ZIP num URL HTTPS direto.
 resource-pack:
-  url: "https://gojo-launcher.hatchable.site/downloads/GojoEnchant-ResourcePack.zip"
-  sha1: "a63d11960f2d369d7d741b18c1bd365cf33b06fd"
+  url: ""
+  sha1: ""
   required: false
-  prompt: "O GojoCraft usa este pacote para mostrar a mesa GojoEnchant em 3D."
+  prompt: "O GojoCraft usa este pacote para mostrar a Mesa GojoEnchant em 3D."
