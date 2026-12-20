@@ -1,96 +1,206 @@
 package net.gojocraft.gojoenchant;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
+import org.bukkit.block.Block;
+import org.bukkit.block.TileState;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.enchantment.EnchantItemEvent;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class GojoEnchant extends JavaPlugin implements Listener {
     private int maxLevel;
+    private NamespacedKey tableKey;
+    private NamespacedKey guiKey;
+
+    private static final int INPUT_SLOT = 13;
+    private static final int APPLY_SLOT = 22;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        maxLevel = Math.max(1, getConfig().getInt("max-level", 1000));
+        maxLevel = Math.max(1, Math.min(1000, getConfig().getInt("max-level", 1000)));
+        tableKey = new NamespacedKey(this, "special_table");
+        guiKey = new NamespacedKey(this, "special_gui");
         getServer().getPluginManager().registerEvents(this, this);
-        if (getCommand("gojoenchant") != null) {
-            getCommand("gojoenchant").setExecutor((sender, command, label, args) -> {
-                if (!sender.hasPermission("gojoenchant.admin")) {
-                    sender.sendMessage("§cNão tens permissão.");
-                    return true;
-                }
-                if (args.length < 2) {
-                    sender.sendMessage("§eUsa: /gojoenchant <all|encantamento> <nível>");
-                    return true;
-                }
-                int level;
-                try {
-                    level = Integer.parseInt(args[1]);
-                } catch (NumberFormatException ex) {
-                    sender.sendMessage("§cO nível tem de ser um número.");
-                    return true;
-                }
-                level = Math.max(1, Math.min(maxLevel, level));
-                ItemStack item = sender instanceof org.bukkit.entity.Player player
-                    ? player.getInventory().getItemInMainHand() : null;
-                if (item == null || item.getType() == Material.AIR) {
-                    sender.sendMessage("§cSegura um item na mão.");
-                    return true;
-                }
-
-                ItemMeta meta = item.getItemMeta();
-                if (meta == null) {
-                    sender.sendMessage("§cEste item não aceita metadados de encantamento.");
-                    return true;
-                }
-
-                int applied = 0;
-                if (args[0].equalsIgnoreCase("all")) {
-                    for (Enchantment enchantment : Registry.ENCHANTMENT) {
-                        applied += apply(meta, enchantment, level) ? 1 : 0;
-                    }
-                } else {
-                    NamespacedKey key = NamespacedKey.fromString(args[0].toLowerCase(Locale.ROOT));
-                    Enchantment enchantment = key == null ? null : Registry.ENCHANTMENT.get(key);
-                    if (enchantment == null) {
-                        sender.sendMessage("§cEncantamento desconhecido. Usa /gojoenchant list");
-                        return true;
-                    }
-                    if (!apply(meta, enchantment, level)) {
-                        sender.sendMessage("§cNão foi possível aplicar esse encantamento.");
-                        return true;
-                    }
-                    applied = 1;
-                }
-
-                item.setItemMeta(meta);
-                sender.sendMessage("§aGojoEnchant: " + applied + " encantamento(s) aplicado(s), nível " + level + ".");
-                return true;
-            });
-        }
         getLogger().info("GojoEnchant ativo. Nível máximo: " + maxLevel);
     }
 
-    private boolean apply(ItemMeta meta, Enchantment enchantment, int level) {
-        if (meta instanceof EnchantmentStorageMeta book) {
-            book.addStoredEnchant(enchantment, level, true);
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!sender.hasPermission("gojoenchant.admin")) {
+            sender.sendMessage("§cNão tens permissão.");
             return true;
         }
+        if (args.length == 1 && args[0].equalsIgnoreCase("table")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("§cSó um jogador pode receber a mesa.");
+                return true;
+            }
+            ItemStack table = new ItemStack(Material.ENCHANTING_TABLE);
+            ItemMeta meta = table.getItemMeta();
+            meta.setDisplayName("§5§lMesa GojoEnchant");
+            meta.setLore(List.of("§7Mesa especial do GojoCraft", "§dClique direito para abrir", "§8Só funciona com este plugin"));
+            meta.getPersistentDataContainer().set(tableKey, PersistentDataType.BYTE, (byte) 1);
+            table.setItemMeta(meta);
+            player.getInventory().addItem(table).values().forEach(left ->
+                player.getWorld().dropItemNaturally(player.getLocation(), left));
+            player.sendMessage("§aRecebeste a Mesa GojoEnchant.");
+            return true;
+        }
+        if (args.length == 1 && args[0].equalsIgnoreCase("list")) {
+            List<String> names = new ArrayList<>();
+            for (Enchantment enchantment : Registry.ENCHANTMENT) names.add(enchantment.getKey().toString());
+            sender.sendMessage("§dEncantamentos registados (" + names.size() + "): §f" + String.join("§7, §f", names));
+            return true;
+        }
+        if (args.length < 2) {
+            sender.sendMessage("§eUsa: /gojoenchant table | list | <all|minecraft:nome> <nível>");
+            return true;
+        }
+        int level;
+        try {
+            level = Integer.parseInt(args[1]);
+        } catch (NumberFormatException ex) {
+            sender.sendMessage("§cO nível tem de ser um número.");
+            return true;
+        }
+        level = Math.max(1, Math.min(maxLevel, level));
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("§cSó um jogador pode usar este comando.");
+            return true;
+        }
+        ItemStack item = player.getInventory().getItemInMainHand();
+        if (item.getType().isAir()) {
+            sender.sendMessage("§cSegura um item na mão.");
+            return true;
+        }
+        ItemMeta meta = item.getItemMeta();
+        int applied = 0;
+        if (args[0].equalsIgnoreCase("all")) {
+            for (Enchantment enchantment : Registry.ENCHANTMENT) {
+                if (apply(meta, enchantment, level)) applied++;
+            }
+        } else {
+            NamespacedKey key = NamespacedKey.fromString(args[0].toLowerCase(Locale.ROOT));
+            Enchantment enchantment = key == null ? null : Registry.ENCHANTMENT.get(key);
+            if (enchantment == null) {
+                sender.sendMessage("§cEncantamento desconhecido. Usa /gojoenchant list");
+                return true;
+            }
+            if (apply(meta, enchantment, level)) applied++;
+        }
+        item.setItemMeta(meta);
+        sender.sendMessage("§aGojoEnchant: " + applied + " encantamento(s), nível " + level + ".");
+        return true;
+    }
+
+    private boolean apply(ItemMeta meta, Enchantment enchantment, int level) {
+        if (meta instanceof EnchantmentStorageMeta book) return book.addStoredEnchant(enchantment, level, true);
         return meta.addEnchant(enchantment, level, true);
     }
 
     @EventHandler
-    public void onEnchant(EnchantItemEvent event) {
-        int tableLevel = Math.max(1, Math.min(maxLevel,
-            getConfig().getInt("enchanting-table-level", 1000)));
-        event.getEnchantsToAdd().replaceAll((enchantment, level) -> tableLevel);
+    public void onPlace(BlockPlaceEvent event) {
+        ItemMeta meta = event.getItemInHand().getItemMeta();
+        if (meta == null || !meta.getPersistentDataContainer().has(tableKey, PersistentDataType.BYTE)) return;
+        Block block = event.getBlockPlaced();
+        if (block.getState() instanceof TileState state) {
+            state.getPersistentDataContainer().set(tableKey, PersistentDataType.BYTE, (byte) 1);
+            state.update();
+        }
+    }
+
+    @EventHandler
+    public void onUseTable(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) return;
+        Block block = event.getClickedBlock();
+        if (!(block.getState() instanceof TileState state)
+            || !state.getPersistentDataContainer().has(tableKey, PersistentDataType.BYTE)) return;
+        event.setCancelled(true);
+        openTable(event.getPlayer());
+    }
+
+    private void openTable(Player player) {
+        Inventory inventory = getServer().createInventory(new SpecialMenu(), 27, "§5Mesa GojoEnchant");
+        ItemStack pane = new ItemStack(Material.PURPLE_STAINED_GLASS_PANE);
+        ItemMeta paneMeta = pane.getItemMeta();
+        paneMeta.setDisplayName(" ");
+        pane.setItemMeta(paneMeta);
+        for (int slot = 0; slot < 27; slot++) if (slot != INPUT_SLOT && slot != APPLY_SLOT) inventory.setItem(slot, pane);
+        ItemStack button = new ItemStack(Material.ENCHANTED_BOOK);
+        ItemMeta buttonMeta = button.getItemMeta();
+        buttonMeta.setDisplayName("§d§lENCANTAR");
+        buttonMeta.setLore(List.of("§7Aplica todos os encantamentos", "§7registados no item, até nível " + maxLevel, "§cInclui combinações incompatíveis"));
+        button.setItemMeta(buttonMeta);
+        inventory.setItem(APPLY_SLOT, button);
+        player.openInventory(inventory);
+    }
+
+    @EventHandler
+    public void onMenuClick(InventoryClickEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof SpecialMenu)) return;
+        if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) {
+            if (event.isShiftClick()) event.setCancelled(true);
+            return;
+        }
+        int slot = event.getRawSlot();
+        if (slot != INPUT_SLOT && slot != APPLY_SLOT) {
+            event.setCancelled(true);
+            return;
+        }
+        if (slot == APPLY_SLOT) {
+            event.setCancelled(true);
+            if (!(event.getWhoClicked() instanceof Player player)) return;
+            ItemStack input = event.getView().getTopInventory().getItem(INPUT_SLOT);
+            if (input == null || input.getType().isAir()) {
+                player.sendMessage("§cColoca um item no espaço central.");
+                return;
+            }
+            ItemStack result = input.clone();
+            ItemMeta meta = result.getItemMeta();
+            int applied = 0;
+            for (Enchantment enchantment : Registry.ENCHANTMENT) if (apply(meta, enchantment, maxLevel)) applied++;
+            result.setItemMeta(meta);
+            event.getView().getTopInventory().setItem(INPUT_SLOT, null);
+            player.getInventory().addItem(result).values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            player.sendMessage("§aMesa GojoEnchant: " + applied + " encantamentos aplicados no nível " + maxLevel + ".");
+            player.closeInventory();
+        }
+    }
+
+    @EventHandler
+    public void onMenuDrag(InventoryDragEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof SpecialMenu)) return;
+        for (int raw : event.getRawSlots()) {
+            if (raw < event.getView().getTopInventory().getSize() && raw != INPUT_SLOT) {
+                event.setCancelled(true);
+                return;
+            }
+        }
+    }
+
+    private static final class SpecialMenu implements InventoryHolder {
+        @Override public Inventory getInventory() { return null; }
     }
 }
