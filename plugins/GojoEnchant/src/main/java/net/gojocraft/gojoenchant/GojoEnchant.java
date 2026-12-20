@@ -13,6 +13,12 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Interaction;
+import org.bukkit.entity.EntityType;
+import org.bukkit.event.player.PlayerInteractAtEntityEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.inventory.ItemDisplayTransform;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
@@ -34,6 +40,7 @@ public final class GojoEnchant extends JavaPlugin implements Listener {
     private int maxLevel;
     private NamespacedKey tableKey;
     private NamespacedKey guiKey;
+    private NamespacedKey displayKey;
 
     private static final int INPUT_SLOT = 13;
     private static final int APPLY_SLOT = 22;
@@ -44,6 +51,7 @@ public final class GojoEnchant extends JavaPlugin implements Listener {
         maxLevel = Math.max(1, Math.min(1000, getConfig().getInt("max-level", 1000)));
         tableKey = new NamespacedKey(this, "special_table");
         guiKey = new NamespacedKey(this, "special_gui");
+        displayKey = new NamespacedKey(this, "special_table_entity");
         getServer().getPluginManager().registerEvents(this, this);
         registerRecipes();
         getLogger().info("GojoEnchant ativo. Nível máximo: " + maxLevel);
@@ -137,6 +145,7 @@ public final class GojoEnchant extends JavaPlugin implements Listener {
         meta.setDisplayName("§5§lMesa GojoEnchant");
         meta.setLore(List.of("§7Mesa especial do GojoCraft", "§dClique direito para abrir", "§8Receita: obsidiana, diamantes e livro"));
         meta.getPersistentDataContainer().set(tableKey, PersistentDataType.BYTE, (byte) 1);
+        meta.setItemModel(new NamespacedKey("gojoenchant", "table"));
         table.setItemMeta(meta);
         return table;
     }
@@ -264,21 +273,48 @@ public final class GojoEnchant extends JavaPlugin implements Listener {
     public void onPlace(BlockPlaceEvent event) {
         ItemMeta meta = event.getItemInHand().getItemMeta();
         if (meta == null || !meta.getPersistentDataContainer().has(tableKey, PersistentDataType.BYTE)) return;
+        event.setCancelled(true);
         Block block = event.getBlockPlaced();
-        if (block.getState() instanceof TileState state) {
-            state.getPersistentDataContainer().set(tableKey, PersistentDataType.BYTE, (byte) 1);
-            state.update();
-        }
+        org.bukkit.Location location = block.getLocation().add(0.5, 0, 0.5);
+        getServer().getScheduler().runTask(this, () -> {
+            block.setType(Material.AIR, false);
+            ItemStack model = createTableItem();
+            ItemDisplay display = (ItemDisplay) block.getWorld().spawnEntity(location, EntityType.ITEM_DISPLAY);
+            display.setItemStack(model);
+            display.setItemDisplayTransform(ItemDisplayTransform.FIXED);
+            display.setPersistent(true);
+            display.getPersistentDataContainer().set(displayKey, PersistentDataType.BYTE, (byte) 1);
+            Interaction hitbox = (Interaction) block.getWorld().spawnEntity(location.clone().add(0, 0.5, 0), EntityType.INTERACTION);
+            hitbox.setInteractionWidth(1.0f);
+            hitbox.setInteractionHeight(1.0f);
+            hitbox.setResponsive(true);
+            hitbox.setPersistent(true);
+            hitbox.getPersistentDataContainer().set(displayKey, PersistentDataType.BYTE, (byte) 1);
+        });
+        event.getPlayer().sendMessage("§dMesa GojoEnchant colocada.");
     }
 
     @EventHandler
-    public void onUseTable(PlayerInteractEvent event) {
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) return;
-        Block block = event.getClickedBlock();
-        if (!(block.getState() instanceof TileState state)
-            || !state.getPersistentDataContainer().has(tableKey, PersistentDataType.BYTE)) return;
+    public void onUseTableEntity(PlayerInteractAtEntityEvent event) {
+        if (!event.getRightClicked().getPersistentDataContainer().has(displayKey, PersistentDataType.BYTE)) return;
         event.setCancelled(true);
         openTable(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onDamageTableEntity(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player)) return;
+        if (!event.getEntity().getPersistentDataContainer().has(displayKey, PersistentDataType.BYTE)) return;
+        event.setCancelled(true);
+        if (event.getEntity() instanceof Interaction) {
+            org.bukkit.Location location = event.getEntity().getLocation();
+            event.getEntity().getNearbyEntities(1.5, 1.5, 1.5).stream()
+                .filter(entity -> entity instanceof ItemDisplay)
+                .filter(entity -> entity.getPersistentDataContainer().has(displayKey, PersistentDataType.BYTE))
+                .forEach(org.bukkit.entity.Entity::remove);
+            event.getEntity().remove();
+            location.getBlock().setType(Material.AIR, false);
+        }
     }
 
     private void openTable(Player player) {
