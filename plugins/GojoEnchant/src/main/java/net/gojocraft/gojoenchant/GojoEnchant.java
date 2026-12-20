@@ -1,5 +1,12 @@
 package net.gojocraft.gojoenchant;
 
+import java.io.InputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -54,6 +61,7 @@ public final class GojoEnchant extends JavaPlugin implements Listener {
         displayKey = new NamespacedKey(this, "special_table_entity");
         getServer().getPluginManager().registerEvents(this, this);
         registerRecipes();
+        exportResourcePack();
         getLogger().info("GojoEnchant ativo. Nível máximo: " + maxLevel);
     }
 
@@ -138,6 +146,45 @@ public final class GojoEnchant extends JavaPlugin implements Listener {
     }
 
 
+
+    private void exportResourcePack() {
+        Path output = getDataFolder().toPath().resolve("GojoEnchant-ResourcePack.zip");
+        String[] files = {
+            "pack/pack.mcmeta",
+            "pack/assets/gojoenchant/items/table.json",
+            "pack/assets/gojoenchant/models/block/table.json"
+        };
+        String[] textures = {
+            "crystal.png", "stone.png", "top.png"
+        };
+        try {
+            Files.createDirectories(output.getParent());
+            try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(output))) {
+                for (String file : files) {
+                    try (InputStream in = getResource(file)) {
+                        if (in == null) throw new IOException("Recurso ausente: " + file);
+                        zip.putNextEntry(new ZipEntry(file.substring("pack/".length())));
+                        in.transferTo(zip);
+                        zip.closeEntry();
+                    }
+                }
+                for (String texture : textures) {
+                    String resource = "pack/assets/gojoenchant/textures/block/" + texture + ".b64";
+                    try (InputStream in = getResource(resource)) {
+                        if (in == null) throw new IOException("Textura ausente: " + resource);
+                        String encoded = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim();
+                        byte[] png = Base64.getDecoder().decode(encoded);
+                        zip.putNextEntry(new ZipEntry("assets/gojoenchant/textures/block/" + texture));
+                        zip.write(png);
+                        zip.closeEntry();
+                    }
+                }
+            }
+            getLogger().info("Resource Pack 3D exportado para: " + output.toAbsolutePath());
+        } catch (IOException | IllegalArgumentException ex) {
+            getLogger().severe("Não foi possível exportar o Resource Pack 3D: " + ex.getMessage());
+        }
+    }
 
     private ItemStack createTableItem() {
         ItemStack table = new ItemStack(Material.ENCHANTING_TABLE);
