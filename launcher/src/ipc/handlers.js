@@ -338,6 +338,8 @@ function register(send) {
 
   // Bedrock
   handle('bedrock:status', () => system.bedrockStatus());
+  handle('bedrock:preview-status', () => system.bedrockPreviewStatus());
+  handle('bedrock:preview-launch', () => system.bedrockPreviewLaunch());
   handle('bedrock:preview', () => shell.openExternal('https://www.minecraft.net/en-us/article/minecraft-preview-faq'));
   handle('bedrock:install', () => system.bedrockInstall());
   handle('bedrock:launch', () => system.bedrockLaunch());
