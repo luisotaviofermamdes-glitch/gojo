@@ -61,24 +61,28 @@ async function bedrockStatus() {
 async function bedrockInstall() {
   if (!isWin) throw new Error('Bedrock para PC exige Windows.');
   if ((await bedrockStatus()).installed) return { installed: true };
-  await new Promise((resolve, reject) => {
-    execFile('winget.exe', ['install', '--id', BEDROCK_PRODUCT, '--exact', '--source', 'msstore', '--accept-source-agreements', '--accept-package-agreements'], { timeout: 1800000, windowsHide: true }, (err, stdout, stderr) => {
-      if (err) reject(new Error('WinGet: ' + (err.code === 'ENOENT' ? 'App Installer não encontrado.' : String(stderr || stdout || err.message).trim().slice(-2000))));
-      else resolve();
+  try {
+    await new Promise((resolve, reject) => {
+      execFile('winget.exe', ['install', '--id', BEDROCK_PRODUCT, '--source', 'msstore', '--accept-source-agreements', '--accept-package-agreements'], { timeout: 1800000, windowsHide: true }, (err) => err ? reject(err) : resolve());
     });
-  });
+  } catch (err) {
+    if (!(await bedrockStatus()).installed) {
+      await shell.openExternal('ms-windows-store://pdp/?productid=' + BEDROCK_PRODUCT);
+      return { installed: false, pending: true, message: 'Conclua a instalação oficial na janela aberta. A licença pode ser necessária.' };
+    }
+  }
   const status = await bedrockStatus();
-  if (!status.installed) throw new Error('A instalação ainda não foi concluída. Verifique a conta Microsoft e tente novamente.');
+  if (!status.installed) {
+    await shell.openExternal('ms-windows-store://pdp/?productid=' + BEDROCK_PRODUCT);
+    return { ...status, pending: true };
+  }
   return status;
 }
 async function bedrockLaunch() {
   if (!isWin) throw new Error('Bedrock para PC exige Windows.');
-  const status = await bedrockStatus();
-  if (!status.installed) {
-    try { await bedrockInstall(); }
-    catch (err) {
-      if (!(await bedrockStatus()).installed) throw err;
-    }
+  if (!(await bedrockStatus()).installed) {
+    const result = await bedrockInstall();
+    if (!result.installed) return result;
   }
   return shell.openExternal('minecraft:');
 }
