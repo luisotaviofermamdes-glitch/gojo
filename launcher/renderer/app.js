@@ -88,6 +88,8 @@ async function removeSavedAccount(id, name, btn) {
 }
 async function refreshAccount() {
   const st = await call('auth:status');
+  const bdAccount = $('#bd-account-status');
+  if (bdAccount) bdAccount.textContent = st.active?.type === 'microsoft' ? 'Conta Gojo: ' + st.active.name : 'Nenhuma conta Microsoft selecionada no Gojo.';
   const active = st.active || { id: 'offline', type: 'offline', name: st.username || 'GojoPlayer' };
   const trigger = $('#account');
   $('#account-label').textContent = active.name || 'Conta';
@@ -526,6 +528,8 @@ $$('[data-java]').forEach((b) => b.addEventListener('click', () => run(b, async 
 })));
 
 // ---------- Bedrock ----------
+$('#bd-ms-login').addEventListener('click', () => $('#btn-ms-login').click());
+$('#bd-ms-logout').addEventListener('click', e => run(e.target, async () => { await call('auth:logout'); await refreshAccount(); }));
 $('#bd-preview-store').addEventListener('click', () => call('bedrock:preview').catch((e) => setStatus(e.message, true)));
 let bdVersions = {};
 function updateBedrockPlay() {
