@@ -341,6 +341,14 @@ function register(send) {
   handle('bedrock:preview-status', () => system.bedrockPreviewStatus());
   handle('bedrock:preview-launch', () => system.bedrockPreviewLaunch());
   handle('bedrock:preview', () => shell.openExternal('https://www.minecraft.net/en-us/article/minecraft-preview-faq'));
+  handle('bedrock:server', async (host, port) => {
+    host = String(host || '').trim();
+    port = Number(port);
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}$/.test(host) || !Number.isInteger(port) || port < 1 || port > 65535) throw new Error('IP ou porta inválidos.');
+    const status = await system.bedrockStatus();
+    if (!status.installed) throw new Error('Instale o Bedrock primeiro.');
+    await shell.openExternal('minecraft://?addExternalServer=' + encodeURIComponent('Gojo|' + host + ':' + port));
+  });
   handle('bedrock:install', () => system.bedrockInstall());
   handle('bedrock:launch', () => system.bedrockLaunch());
 }
