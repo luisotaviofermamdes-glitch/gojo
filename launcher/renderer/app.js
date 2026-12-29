@@ -528,6 +528,7 @@ $$('[data-java]').forEach((b) => b.addEventListener('click', () => run(b, async 
 })));
 
 // ---------- Bedrock ----------
+$('#bd-server-add').addEventListener('click', () => call('bedrock:server', $('#bd-server-host').value, Number($('#bd-server-port').value)).catch(e => setStatus(e.message, true)));
 $('#bd-ms-login').addEventListener('click', () => $('#btn-ms-login').click());
 $('#bd-ms-logout').addEventListener('click', e => run(e.target, async () => { await call('auth:logout'); await refreshAccount(); }));
 $('#bd-preview-store').addEventListener('click', () => call('bedrock:preview').catch((e) => setStatus(e.message, true)));
