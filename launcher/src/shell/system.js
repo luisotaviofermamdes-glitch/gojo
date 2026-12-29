@@ -62,8 +62,8 @@ async function bedrockInstall() {
   if (!isWin) throw new Error('Bedrock para PC exige Windows.');
   if ((await bedrockStatus()).installed) return { installed: true };
   await new Promise((resolve, reject) => {
-    execFile('winget.exe', ['install', '--id', BEDROCK_PRODUCT, '--exact', '--source', 'msstore', '--accept-source-agreements', '--accept-package-agreements'], { timeout: 1800000, windowsHide: true }, (err) => {
-      if (err) reject(new Error('A instalação oficial falhou. Verifique o App Installer, a conexão e a licença da conta Microsoft.'));
+    execFile('winget.exe', ['install', '--id', BEDROCK_PRODUCT, '--exact', '--source', 'msstore', '--accept-source-agreements', '--accept-package-agreements'], { timeout: 1800000, windowsHide: true }, (err, stdout, stderr) => {
+      if (err) reject(new Error('WinGet: ' + (err.code === 'ENOENT' ? 'App Installer não encontrado.' : String(stderr || stdout || err.message).trim().slice(-2000))));
       else resolve();
     });
   });
@@ -74,7 +74,12 @@ async function bedrockInstall() {
 async function bedrockLaunch() {
   if (!isWin) throw new Error('Bedrock para PC exige Windows.');
   const status = await bedrockStatus();
-  if (!status.installed) await bedrockInstall();
+  if (!status.installed) {
+    try { await bedrockInstall(); }
+    catch (err) {
+      if (!(await bedrockStatus()).installed) throw err;
+    }
+  }
   return shell.openExternal('minecraft:');
 }
 
