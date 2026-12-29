@@ -527,17 +527,30 @@ $$('[data-java]').forEach((b) => b.addEventListener('click', () => run(b, async 
 
 // ---------- Bedrock ----------
 $('#bd-preview-store').addEventListener('click', () => call('bedrock:preview').catch((e) => setStatus(e.message, true)));
+let bdVersions = {};
+function updateBedrockPlay() {
+  const selected = bdVersions[$('#bd-version').value];
+  $('#bd-main-launch').disabled = !selected?.installed;
+}
+$('#bd-version').addEventListener('change', updateBedrockPlay);
+$('#bd-refresh').addEventListener('click', () => refreshBedrock().catch(e => setStatus(e.message, true)));
 async function refreshBedrock() {
-  const r = await call('bedrock:status');
+  const [r, preview] = await Promise.all([call('bedrock:status'), call('bedrock:preview-status')]);
+  bdVersions = { stable: r, preview };
+  $('#bd-version').options[0].textContent = 'Bedrock estável — ' + (r.version || 'não instalado');
+  $('#bd-version').options[1].textContent = 'Bedrock Preview — ' + (preview.version || 'não instalado');
+  $('#bd-preview-status').textContent = preview.installed ? 'Preview instalado: ' + preview.version : 'Preview não instalado.';
   const msg = !r.supported ? 'O Minecraft Bedrock para PC só está disponível no Windows.'
     : r.installed ? `Bedrock instalado (versão ${r.version}).` : 'Bedrock não está instalado.';
   $('#bedrock-status').textContent = msg;
   $('#bd-main-status').textContent = msg;
-  for (const id of ['#bd-launch', '#bd-main-launch']) $(id).disabled = !r.installed;
+  $('#bd-launch').disabled = !r.installed;
+  updateBedrockPlay();
   for (const id of ['#bd-install', '#bd-main-install']) $(id).disabled = !r.supported;
 }
 for (const id of ['#bd-install', '#bd-main-install']) $(id).addEventListener('click', () => call('bedrock:install').catch((e) => setStatus(e.message, true)));
-for (const id of ['#bd-launch', '#bd-main-launch']) $(id).addEventListener('click', () => call('bedrock:launch').catch((e) => setStatus(e.message, true)));
+$('#bd-launch').addEventListener('click', () => call('bedrock:launch').catch(e => setStatus(e.message, true)));
+$('#bd-main-launch').addEventListener('click', () => call($('#bd-version').value === 'preview' ? 'bedrock:preview-launch' : 'bedrock:launch').catch(e => setStatus(e.message, true)));
 
 // ---------- pacote de mods recomendado ----------
 $('#btn-mods-pack').addEventListener('click', (e) => run(e.target, async () => {
