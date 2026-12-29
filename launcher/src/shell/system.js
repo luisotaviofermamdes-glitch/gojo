@@ -60,12 +60,21 @@ async function bedrockStatus() {
 }
 async function bedrockInstall() {
   if (!isWin) throw new Error('Bedrock para PC exige Windows.');
-  return shell.openExternal(`ms-windows-store://pdp/?productid=${BEDROCK_PRODUCT}`);
+  if ((await bedrockStatus()).installed) return { installed: true };
+  await new Promise((resolve, reject) => {
+    execFile('winget.exe', ['install', '--id', BEDROCK_PRODUCT, '--exact', '--source', 'msstore', '--accept-source-agreements', '--accept-package-agreements'], { timeout: 1800000, windowsHide: true }, (err) => {
+      if (err) reject(new Error('A instalação oficial falhou. Verifique o App Installer, a conexão e a licença da conta Microsoft.'));
+      else resolve();
+    });
+  });
+  const status = await bedrockStatus();
+  if (!status.installed) throw new Error('A instalação ainda não foi concluída. Verifique a conta Microsoft e tente novamente.');
+  return status;
 }
 async function bedrockLaunch() {
   if (!isWin) throw new Error('Bedrock para PC exige Windows.');
   const status = await bedrockStatus();
-  if (!status.installed) throw new Error('Instale o Minecraft for Windows pela Microsoft Store primeiro.');
+  if (!status.installed) await bedrockInstall();
   return shell.openExternal('minecraft:');
 }
 
