@@ -11,6 +11,7 @@ const CHANNELS = new Set([
   'server:add', 'server:remove', 'loader:versions',
   'folder:open', 'launcher:check', 'launcher:download', 'clients:open',
   'bedrock:status', 'bedrock:install', 'bedrock:launch',
+  'bedrock:preview-status', 'bedrock:preview-launch', 'bedrock:preview', 'bedrock:server',
   'system:stats', 'backup:worlds', 'backup:list', 'backup:create', 'backup:open', 'backup:restore',
 ]);
 
