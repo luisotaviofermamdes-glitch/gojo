@@ -526,6 +526,7 @@ $$('[data-java]').forEach((b) => b.addEventListener('click', () => run(b, async 
 })));
 
 // ---------- Bedrock ----------
+$('#bd-preview-store').addEventListener('click', () => call('bedrock:preview').catch((e) => setStatus(e.message, true)));
 async function refreshBedrock() {
   const r = await call('bedrock:status');
   const msg = !r.supported ? 'O Minecraft Bedrock para PC só está disponível no Windows.'
