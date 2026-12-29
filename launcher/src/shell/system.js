@@ -58,8 +58,16 @@ async function bedrockStatus() {
   const v = await ps('(Get-AppxPackage -Name Microsoft.MinecraftUWP).Version');
   return { supported: true, installed: !!v, version: v || null };
 }
-function bedrockInstall() { return shell.openExternal(`ms-windows-store://pdp/?productid=${BEDROCK_PRODUCT}`); }
-function bedrockLaunch() { return shell.openExternal('minecraft:'); }
+async function bedrockInstall() {
+  if (!isWin) throw new Error('Bedrock para PC exige Windows.');
+  return shell.openExternal(`ms-windows-store://pdp/?productid=${BEDROCK_PRODUCT}`);
+}
+async function bedrockLaunch() {
+  if (!isWin) throw new Error('Bedrock para PC exige Windows.');
+  const status = await bedrockStatus();
+  if (!status.installed) throw new Error('Instale o Minecraft for Windows pela Microsoft Store primeiro.');
+  return shell.openExternal('minecraft:');
+}
 
 const CLIENT_DOWNLOADS = Object.freeze({
   lunar: 'https://www.lunarclient.com/download',
