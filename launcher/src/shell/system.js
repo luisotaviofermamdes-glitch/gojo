@@ -69,6 +69,21 @@ async function bedrockLaunch() {
   return shell.openExternal('minecraft:');
 }
 
+async function bedrockPreviewStatus() {
+  if (!isWin) return { supported: false, installed: false };
+  const v = await ps('(Get-AppxPackage -Name Microsoft.MinecraftWindowsBeta).Version');
+  return { supported: true, installed: !!v, version: v || null };
+}
+async function bedrockPreviewLaunch() {
+  const status = await bedrockPreviewStatus();
+  if (!status.installed) throw new Error('Instale o Minecraft Preview primeiro.');
+  const id = await ps("(Get-StartApps | Where-Object { $_.AppID -like 'Microsoft.MinecraftWindowsBeta_*' } | Select-Object -First 1).AppID");
+  if (!id || !/^Microsoft\.MinecraftWindowsBeta_[a-zA-Z0-9]+![a-zA-Z0-9.]+$/.test(id)) throw new Error('Atalho do Preview não encontrado.');
+  return new Promise((resolve, reject) => {
+    execFile('explorer.exe', ['shell:AppsFolder\\' + id], (err) => err && err.code !== 1 ? reject(err) : resolve());
+  });
+}
+
 const CLIENT_DOWNLOADS = Object.freeze({
   lunar: 'https://www.lunarclient.com/download',
   badlion: 'https://www.badlion.net/minecraft-client',
@@ -88,4 +103,4 @@ function openClientDownload(id) {
   return shell.openExternal(url);
 }
 
-module.exports = { openFolder, officialLauncher, openOfficialDownload, openClientDownload, bedrockStatus, bedrockInstall, bedrockLaunch };
+module.exports = { openFolder, officialLauncher, openOfficialDownload, openClientDownload, bedrockStatus, bedrockInstall, bedrockLaunch, bedrockPreviewStatus, bedrockPreviewLaunch };
