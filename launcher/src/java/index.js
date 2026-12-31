@@ -15,6 +15,7 @@ function probe(javaPath) {
   return new Promise((resolve) => {
     execFile(javaPath, ['-version'], { timeout: 8000 }, (err, _o, stderr) => {
       if (err) return resolve(null);
+      if (isWin && os.arch() === 'x64' && !/64-bit/i.test(stderr)) return resolve(null);
       const m = /version "(\d+)(?:\.(\d+))?/.exec(stderr);
       if (!m) return resolve(null);
       const major = m[1] === '1' ? Number(m[2]) : Number(m[1]);
@@ -88,7 +89,7 @@ async function resolve(mc, send) {
   const pref = config.get().javaPref;
   const want = selectedMajor(mc, pref);
   const list = await detectCached();
-  let hit = list.find((j) => j.major === want) || list.find((j) => j.major > want);
+  let hit = list.find((j) => j.major === want);
   if (!hit) hit = await install(want, send);
   return hit;
 }
